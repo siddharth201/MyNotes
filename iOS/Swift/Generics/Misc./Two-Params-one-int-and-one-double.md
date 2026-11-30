@@ -1,6 +1,6 @@
 
 
-[Chat-GPT Link]()
+[Chat-GPT Link](https://chatgpt.com/s/t_6b0d6cc659048191992de6450338fbc2)
 
 Good question, friend! This is where understanding Generics becomes interesting.
 
