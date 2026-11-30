@@ -1,5 +1,7 @@
 
 
+[Chat-GPT Link](https://chatgpt.com/s/t_6b0d6a8c5a5c81918934de3cc024b4ac)
+
 Absolutely, friend! Let's go deeper into `<>` in Swift Generics. This is one of the most important syntaxes to understand because you'll encounter it frequently in SwiftUI, networking, repositories, and reusable components.
 
 # **1. What does&#x20;**`<>`**&#x20;mean in Swift?**
