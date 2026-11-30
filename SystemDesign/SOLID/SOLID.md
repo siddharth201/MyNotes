@@ -1,5 +1,5 @@
 
-[Chat-GPT Link]()
+[Chat-GPT Link](https://chatgpt.com/s/t_6b0d094ccb108191abb82e1a1e7d9cb3)
 
 
 Absolutely, friend! Let's refine our SOLID tutorial with technically accurate definitions. We'll avoid saying that every principle applies only to classes. In Swift, we work with classes, structs, enums, actors, protocols and functions.
