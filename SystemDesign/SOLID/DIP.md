@@ -2,7 +2,7 @@
 <details>
 <summary><b>What is high level module and low level module</b></summary>
 
-[Chat-GPT Link]()
+[Chat-GPT Link](https://chatgpt.com/s/t_6b0d052d8f808191b9002174c79968ac)
 
 Great question, friend! This is the most important part of understanding **Dependency Inversion Principle (DIP)**.
 
