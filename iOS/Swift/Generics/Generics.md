@@ -1,5 +1,5 @@
 
-[Chat-GPT Link]()
+[Chat-GPT Link](https://chatgpt.com/s/t_6b0d6a0d487081919a9e96f1cfff761b)
 
 Hello friend! Let's understand **Generics in Swift** from the basics, with simple examples and then connect them to our previous SwiftUI `ReusableList` example.
 
