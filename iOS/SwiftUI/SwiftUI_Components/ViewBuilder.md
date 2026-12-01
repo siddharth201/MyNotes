@@ -57,3 +57,68 @@ func statusBadge(isLoggedIn: Bool) -> some View {
 }
 
 ```
+
+## Example
+
+Paste this directly into your `ContentView.swift` and run it in Xcode Preview or the Simulator:
+
+```swift
+import SwiftUI
+
+// 1. Reusable container using @ViewBuilder
+struct CardView<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+// 2. Main runnable view
+struct ContentView: View {
+    @State private var isExpress = true
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Toggle("Express Shipping", isOn: $isExpress)
+
+            CardView {
+                Text("Order #1024")
+                    .font(.headline)
+
+                Text("MacBook Air M3")
+                    .foregroundStyle(.secondary)
+
+                statusBadge(isExpress: isExpress)
+            }
+        }
+        .padding()
+    }
+
+    // 3. Helper function using @ViewBuilder to return different view types
+    @ViewBuilder
+    func statusBadge(isExpress: Bool) -> some View {
+        if isExpress {
+            Label("Arrives Tomorrow", systemImage: "bolt.fill")
+                .foregroundStyle(.orange)
+        } else {
+            Text("Standard Delivery (3–5 days)")
+                .font(.caption)
+                .foregroundStyle(.gray)
+        }
+    }
+}
+
+#Preview {
+    ContentView()
+}
+
+```
+
+Toggle the **Express Shipping** switch to see `statusBadge` swap between a `Label` and a `Text` view inside the `CardView`.
