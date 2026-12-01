@@ -1,5 +1,5 @@
 
-[Chat-GPT Link]()
+[Chat-GPT Link](https://chatgpt.com/s/t_6b0e61181cd08191a88b94cc27f3c23d)
 
 
 Let's break this declaration into small pieces:
