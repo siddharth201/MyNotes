@@ -1,5 +1,5 @@
 
-[Chat-GPT Link]()
+[Chat-GPT Link](https://chatgpt.com/s/t_6b0e61d45044819193a3c5b600a6eaf1)
 
 Great question, friend! Both declarations are **functionally equivalent** in this example. They express exactly the same generic constraints.
 
