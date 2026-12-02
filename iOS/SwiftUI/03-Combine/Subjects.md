@@ -124,3 +124,10 @@ Even though `$name` behaves a lot like a `CurrentValueSubject`, it is **not** a 
 </details>
 
 ---
+
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
+
+---
