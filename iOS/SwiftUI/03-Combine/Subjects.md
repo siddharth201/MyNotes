@@ -216,7 +216,9 @@ In real iOS apps, this same pattern is commonly used to wrap **UIKit delegates**
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>`TextField("Type Something here", text: $viewModel.textInput)` here we are using `$` where as in `Text(viewModel.displayLabel)` not</b></summary>
+
+
 
 </details>
 
