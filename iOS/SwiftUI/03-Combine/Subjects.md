@@ -214,3 +214,10 @@ In real iOS apps, this same pattern is commonly used to wrap **UIKit delegates**
 </details>
 
 ---
+
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
+
+---
