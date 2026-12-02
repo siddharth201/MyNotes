@@ -219,7 +219,24 @@ In real iOS apps, this same pattern is commonly used to wrap **UIKit delegates**
 <summary><b>`TextField("Type Something here", text: $viewModel.textInput)` here we are using `$` where as in `Text(viewModel.displayLabel)` not</b></summary>
 
 
+The **`$`** prefix creates a **two-way connection (`Binding`)**, while omitting `$` passes a **read-only value**.
 
+* **`TextField(..., text: $viewModel.textInput)`** needs to **read** the current text *and* **write** back every character the user types. Because it mutates the property, SwiftUI requires a `Binding<String>` (`$`).
+* **`Text(viewModel.displayLabel)`** only **reads** and displays the string on screen. It never modifies the value, so it only needs the plain `String`—no `$`.
+
+| Syntax | Type Passed | Direction | Used By |
+| --- | --- | --- | --- |
+| `viewModel.displayLabel` | `String` | One-way (Read only) | `Text`, `Image`, `ProgressView` |
+| `$viewModel.textInput` | `Binding<String>` | Two-way (Read + Write) | `TextField`, `Toggle`, `Slider`, `Picker` |
+
+---
+
+### One Subtle Detail with Combine
+
+You may have noticed `$` used in **two different places** in the earlier example—they produce two different things depending on *where* you write `$`:
+
+1. **Inside the `View` (`$viewModel.inputText`):** Accessing `$` through `@StateObject` or `@ObservedObject` gives you a **SwiftUI `Binding<String>**` for UI controls.
+2. **Inside the `ViewModel` (`$inputText`):** Accessing `$` directly on a `@Published` property gives you a **Combine `Publisher**` so you can attach operators like `.debounce` and `.map`.
 </details>
 
 ---
