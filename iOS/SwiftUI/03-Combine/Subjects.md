@@ -90,7 +90,7 @@ class AuthService {
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Here you are saying `A Subject in Combine is a special type of Publisher`, so is @published not a publisher ?</b></summary>
 
 </details>
 
