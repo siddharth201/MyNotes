@@ -127,7 +127,9 @@ Even though `$name` behaves a lot like a `CurrentValueSubject`, it is **not** a 
 ---
 
 <details>
-<summary><b>Here you are saying A Subject in Combine is a special type of Publisher, so is @published not a publisher ?</b></summary>
+<summary><b>`A Subject in Combine is a special type of Publisher that acts as a bridge between imperative code and reactive code.`
+
+How it acts as a bridge between imperative code and reactive code? explain with examplepecial type of Publisher, so is @published not a publisher ?</b></summary>
 
 </details>
 
