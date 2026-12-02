@@ -92,6 +92,35 @@ class AuthService {
 <details>
 <summary><b>Here you are saying `A Subject in Combine is a special type of Publisher`, so is @published not a publisher ?</b></summary>
 
+`@Published` is a **property wrapper**, not a `Publisher` itself—but it automatically creates a `Publisher` for you under the hood, which you access using the `$` prefix.
+
+```swift
+@Published var name: String = "Alex"
+
+// 1. `name`  -> Type is `String` (just the plain value)
+// 2. `$name` -> Type is `Published<String>.Publisher` (the actual Combine Publisher)
+
+```
+
+---
+
+### How `@Published`, `Publisher`, and `Subject` Fit Together
+
+Think of **Publisher** as the broad umbrella category—anything that emits values over time.
+
+| Type | Is it a Publisher? | How do you push new values? | Can it emit errors or finish? |
+| --- | --- | --- | --- |
+| **`Publisher`** | Yes (the base protocol) | Depends on the publisher (e.g., `Timer`, `URLSession`). | Yes |
+| **`Subject`** (`Passthrough` / `CurrentValue`) | Yes (a special kind of Publisher) | Call `.send(value)` | Yes (`.send(completion:)`) |
+| **`@Published`** | No, it's a property wrapper—**`$property`** is the Publisher | Assign normally (`name = "Sam"`) | No (`Failure` is always `Never`) |
+
+### Why `@Published` Is Not a `Subject`
+
+Even though `$name` behaves a lot like a `CurrentValueSubject`, it is **not** a `Subject` for two reasons:
+
+1. **No `.send()` method:** You update it by assigning a value directly (`name = "Sam"`), not by calling `$name.send("Sam")`.
+2. **Never completes or fails:** A `Subject` can send `.finished` or an error to shut down the stream permanently. `@Published` stays alive for as long as its owning class exists.
+
 </details>
 
 ---
