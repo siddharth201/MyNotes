@@ -68,7 +68,7 @@ scoreboard.value = 20 // Same as calling .send(20) -> Prints: "Score: 20"
 Both Subjects can emit a completion event (`.send(completion: .finished)` or `.send(completion: .failure(error))`). Once a Subject finishes or fails, it is permanently closed—any future `.send()` calls are silently ignored.
 
 
-**2. Hide Subjects behind `AnyPublisher**`
+**2. Hide Subjects behind `AnyPublisher`**
 If you expose a `Subject` publicly on a ViewModel or Service, any other part of your app can call `.send()` and inject unexpected data. The standard Combine pattern is to keep the Subject `private` and expose a read-only publisher:
 
 ```swift
