@@ -131,6 +131,86 @@ Even though `$name` behaves a lot like a `CurrentValueSubject`, it is **not** a 
 
 How it acts as a bridge between imperative code and reactive code? explain with examplepecial type of Publisher, so is @published not a publisher ?</b></summary>
 
+**Imperative code** runs step-by-step when you explicitly call a function, trigger a button action, or receive a delegate/callback. **Reactive code** listens to a continuous stream of data and transforms it automatically with operators like `.filter`, `.map`, and `.debounce`.
+
+A `Subject` bridges the two because it has **two faces**:
+
+* **Imperative side (Input):** Any regular function, delegate, or callback can manually push data into it using `.send(value)`.
+* **Reactive side (Output):** Any Combine pipeline can subscribe to it just like a normal `Publisher`.
+
+---
+
+### Example: Bridging a Legacy Callback to a Combine Pipeline
+
+Imagine you have an older `ChatClient` that delivers incoming messages through a traditional imperative callback (`onMessageReceived`). You want to process those messages reactively—ignoring empty messages and formatting them—using Combine.
+
+```swift
+import Combine
+import Foundation
+
+// 1. IMPERATIVE CODE (Legacy / Non-Combine)
+// Uses a traditional callback closure; knows nothing about Combine.
+class LegacyChatClient {
+    var onMessageReceived: ((String) -> Void)?
+    
+    func simulateIncomingMessage(_ text: String) {
+        onMessageReceived?(text)
+    }
+}
+
+// 2. THE BRIDGE (Subject)
+// Connects the imperative callback to a reactive Combine stream.
+class ChatBridge {
+    private let client = LegacyChatClient()
+    
+    // Private Subject receives imperative pushes via .send()
+    private let messageSubject = PassthroughSubject<String, Never>()
+    
+    // Public Publisher exposes the reactive stream to the rest of the app
+    var messagePublisher: AnyPublisher<String, Never> {
+        messageSubject.eraseToAnyPublisher()
+    }
+    
+    init() {
+        // Imperative callback pushes values into the Subject
+        client.onMessageReceived = { [weak self] rawMessage in
+            self?.messageSubject.send(rawMessage)
+        }
+    }
+    
+    func receiveTestMessage(_ text: String) {
+        client.simulateIncomingMessage(text)
+    }
+}
+
+// 3. REACTIVE CODE (Combine Pipeline)
+var cancellables = Set<AnyCancellable>()
+let chat = ChatBridge()
+
+chat.messagePublisher
+    .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty } // Ignore blank messages
+    .map { "New message: \($0.uppercased())" }                   // Transform the data
+    .sink { formattedMessage in
+        print(formattedMessage)
+    }
+    .store(in: &cancellables)
+
+// Trigger imperative events
+chat.receiveTestMessage("   ")          // Filtered out
+chat.receiveTestMessage("hello world")  // Prints: "New message: HELLO WORLD"
+
+```
+
+---
+
+### What Happens Under the Hood
+
+1. **Imperative world:** `client.onMessageReceived` fires as a plain Swift closure.
+2. **The bridge:** Inside that closure, `messageSubject.send(rawMessage)` injects the value into Combine.
+3. **Reactive world:** From that moment on, Combine takes over—running `.filter`, `.map`, and `.sink` automatically without the legacy `LegacyChatClient` ever knowing Combine exists.
+
+In real iOS apps, this same pattern is commonly used to wrap **UIKit delegates** (like `CLLocationManagerDelegate` or `UITextFieldDelegate`), **WebSocket callbacks**, and **button tap actions** into clean reactive streams.
+
 </details>
 
 ---
