@@ -26,4 +26,12 @@ In short, SwiftUI views are ephemeral value types designed to describe UI, while
 
 ---
 
+The easiest way to remember those 5 points is the acronym **SPARO** (think of a **Sparrow**):
 
+* **S** — **S**hared state across views
+* **P** — **P**ersistence across view redraws
+* **A** — **A**synchronous mutations
+* **R** — **R**esource cleanup (`deinit`)
+* **O** — **O**bservation framework requirements (`@Observable` / `ObservableObject`)
+
+**Memory hook:** Picture a **Sparrow** flying steadily above the constantly redrawing SwiftUI views—keeping your **S**hared, **P**ersistent, **A**sync, **R**esource-safe, **O**bservable state alive.
