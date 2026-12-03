@@ -241,8 +241,38 @@ You may have noticed `$` used in **two different places** in the earlier example
 
 ---
 
+
+
 <details>
 <summary><b>For clearButtonTapped subject you have used cancellables not for textSubject why?</b></summary>
+
+It comes down to the **subscriber** used at the end of each pipeline—**`.assign(to: &$displayLabel)`** vs. **`.sink`**—not the type of Subject.
+
+### 1. Why `textSubject` doesn't need `cancellables`
+
+`.assign(to: &$displayLabel)` (passing a `@Published` property with `&$`) **manages its own memory automatically**.
+
+* It ties the subscription directly to the lifecycle of `displayLabel`.
+* It stays alive for as long as the ViewModel exists, and cancels itself automatically when the ViewModel is deallocated.
+* It returns `Void` (not an `AnyCancellable`), so calling `.store(in: &cancellables)` isn't even possible.
+* As a bonus, it doesn't create a retain cycle, so you don't need `[weak self]`.
+
+### 2. Why `clearButtonTapped` needs `cancellables`
+
+`.sink { ... }` returns an `AnyCancellable` token.
+
+* If you don't store that token in `cancellables`, Swift immediately deallocates it as soon as `init()` finishes.
+* Deallocating an `AnyCancellable` cancels the subscription, meaning button taps would be ignored.
+
+---
+
+### Quick Comparison
+
+| Subscriber | Returns `AnyCancellable`? | Needs `.store(in: &cancellables)`? | Needs `[weak self]`? |
+| --- | --- | --- | --- |
+| `.assign(to: &$publishedProp)` | No (`Void`) | No (auto-managed) | No |
+| `.sink { ... }` | Yes | Yes | Yes (if referencing `self`) |
+| `.assign(to: \.prop, on: self)` | Yes | Yes | *Careful:* strongly captures `self` (can leak) |
 
 </details>
 
