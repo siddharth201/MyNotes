@@ -244,7 +244,100 @@ You may have noticed `$` used in **two different places** in the earlier example
 <details>
 <summary><b>Same Example with CurrentValueSubject and PassthroughSubject ?</b></summary>
 
+You **can** use them—they are core parts of Combine. They weren't used in the previous example only because `@Published` is a SwiftUI-friendly shortcut that already behaves like a `CurrentValueSubject` under the hood and works directly with `TextField` bindings (`$inputText`).
 
+A **Subject** is a special type of Publisher that lets you manually inject values into a Combine pipeline using `.send()`.
+
+### `@Published` vs. Subjects
+
+| Type | Holds Current Value? | Initial Value Required? | Best Used For |
+| --- | --- | --- | --- |
+| **`@Published`** | Yes | Yes | SwiftUI `ObservableObject` properties bound directly to UI controls. |
+| **`CurrentValueSubject`** | Yes | Yes | Managing state outside SwiftUI views, or when you need to read `.value` and call `.send()` manually. |
+| **`PassthroughSubject`** | No | No | One-off events like button taps, notifications, or triggers (it forgets the value as soon as it's sent). |
+
+---
+
+### Runnable Example Using Both Subjects
+
+Here is the same project rewritten to use:
+
+1. **`CurrentValueSubject`** to hold and stream the typed text.
+2. **`PassthroughSubject`** to broadcast a "Clear" button tap event.
+
+```swift
+import SwiftUI
+import Combine
+
+class SubjectViewModel: ObservableObject {
+    // 1. CurrentValueSubject: Holds state and requires an initial value ("")
+    let textSubject = CurrentValueSubject<String, Never>("")
+    
+    // 2. PassthroughSubject: Broadcasts events, holds no state
+    let clearButtonTapped = PassthroughSubject<Void, Never>()
+    
+    // SwiftUI observes this property to redraw the label
+    @Published var displayLabel: String = "Start typing above..."
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    init() {
+        // Subscribe to the CurrentValueSubject
+        textSubject
+            .map { text in
+                text.isEmpty ? "Start typing above..." : "You typed: \(text)"
+            }
+            .assign(to: &$displayLabel)
+        
+        // Subscribe to the PassthroughSubject
+        clearButtonTapped
+            .sink { [weak self] in
+                // Manually push an empty string into the textSubject
+                self?.textSubject.send("")
+            }
+            .store(in: &cancellables)
+    }
+}
+
+struct ContentView: View {
+    @StateObject private var viewModel = SubjectViewModel()
+    @State private var inputText: String = ""
+    
+    var body: some View {
+        VStack(spacing: 20) {
+            TextField("Type something...", text: $inputText)
+                .textFieldStyle(.roundedBorder)
+                .onChange(of: inputText) { _, newValue in
+                    // Manually send each keystroke into the CurrentValueSubject
+                    viewModel.textSubject.send(newValue)
+                }
+            
+            Text(viewModel.displayLabel)
+                .font(.headline)
+                .foregroundColor(.blue)
+            
+            Button("Clear") {
+                inputText = ""
+                // Fire a one-time event into the PassthroughSubject
+                viewModel.clearButtonTapped.send()
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding()
+    }
+}
+
+#Preview {
+    ContentView()
+}
+
+```
+
+### When to Choose Which
+
+* Use **`@Published`** when a property is directly bound to a SwiftUI view (like `TextField` or `Toggle`).
+* Use **`CurrentValueSubject`** in services, repositories, or UIKit code where `@Published` isn't available, or when you need to send completion/error events (`.send(completion:)`).
+* Use **`PassthroughSubject`** for actions and events (button clicks, alerts, navigation triggers) where storing the "last state" doesn't make sense.
 
 </details>
 
