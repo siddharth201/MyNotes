@@ -242,7 +242,7 @@ You may have noticed `$` used in **two different places** in the earlier example
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>For clearButtonTapped subject you have used cancellables not for textSubject why?</b></summary>
 
 </details>
 
