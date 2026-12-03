@@ -242,7 +242,7 @@ You may have noticed `$` used in **two different places** in the earlier example
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Can we use sink with TextSubject also instead of assign(to:) ?</b></summary>
 
 </details>
 
