@@ -241,9 +241,31 @@ You may have noticed `$` used in **two different places** in the earlier example
 
 ---
 
+
+
 <details>
 <summary><b>Can we use sink with TextSubject also instead of assign(to:) ?</b></summary>
 
+Yes, you can use `.sink` with `textSubject` (or any Publisher/Subject) instead of `.assign(to:)`.
+
+You just need to add `[weak self]` to avoid a retain cycle and `.store(in: &cancellables)` to keep the subscription alive:
+
+```swift
+textSubject
+    .map { text in
+        text.isEmpty ? "Start typing above..." : "You typed: \(text)"
+    }
+    .sink { [weak self] formattedText in
+        self?.displayLabel = formattedText
+    }
+    .store(in: &cancellables)
+
+```
+
+### When to use which
+
+* **Use `.assign(to: &$displayLabel)**` when your only goal is to update a single `@Published` property. It's shorter and handles memory management automatically.
+* **Use `.sink**` when you need to do more than just set one property—such as printing debug logs, calling another method, or updating multiple properties at once.
 </details>
 
 ---
