@@ -241,4 +241,9 @@ You may have noticed `$` used in **two different places** in the earlier example
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
