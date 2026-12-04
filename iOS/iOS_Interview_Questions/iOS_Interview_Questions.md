@@ -7973,19 +7973,22 @@ Following these practices helps build secure, reliable, and trustworthy iOS appl
 
 Imagine you're a **MAD SCIENTIST** building a highly secure laboratory. Every letter reminds you of one important security principle.
 
-| Letter | Meaning                                |
-| ------ | -------------------------------------- |
-| **M**  | Memory Safety                          |
-| **A**  | Authentication                         |
-| **D**  | Data Encryption                        |
-| **S**  | Secure Storage                         |
-| **C**  | Secure Network Communication           |
-| **I**  | Input Validation                       |
-| **E**  | Error Handling                         |
-| **N**  | Never Hardcode Secrets                 |
-| **T**  | Target a Small Attack Surface          |
-| **I**  | Implement Apple's Latest Security APIs |
-| **A**  | Authorization                          |
+Letter    Security Principle    Matches Your List
+M    Memory Safety    Memory Safety
+A    Authentication & Authorization    Authentication & Authorization
+D    Data Encryption    Data Encryption
+S    Secure Storage    Secure Storage
+C    Communication Security (TLS/Pinning)    Secure Network Communication
+I    Input Validation    Input Validation
+E    Error Handling    Proper Error Handling
+N    Never Hardcode Secrets    Avoid Hardcoding Secrets
+T    Trim Attack Surface    Minimize the App's Attack Surface
+I    Implement Latest Apple Security APIs    Use Apple's Latest Security APIs
+S    SDK & Supply Chain Checks    (Bonus: OWASP M2)
+T    Tamper & Binary Protection    (Bonus: OWASP M7)
+
+Are you preparing for an iOS developer interview or creating a security checklist for an app? Let me know so I can map each letter to the exact Apple frameworks (like Keychain, CryptoKit, and ATS) interviewers expect you to mention.
+
 
 > 💡 **Quick Revision:** Just remember **MAD SCIENTIST** before your interview, and you'll be able to recall all the major secure coding principles.
 
