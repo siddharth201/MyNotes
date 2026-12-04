@@ -7973,19 +7973,22 @@ Following these practices helps build secure, reliable, and trustworthy iOS appl
 
 Imagine you're a **MAD SCIENTIST** building a highly secure laboratory. Every letter reminds you of one important security principle.
 
-Letter    Security Principle    Matches Your List
-M    Memory Safety    Memory Safety
-A    Authentication & Authorization    Authentication & Authorization
-D    Data Encryption    Data Encryption
-S    Secure Storage    Secure Storage
-C    Communication Security (TLS/Pinning)    Secure Network Communication
-I    Input Validation    Input Validation
-E    Error Handling    Proper Error Handling
-N    Never Hardcode Secrets    Avoid Hardcoding Secrets
-T    Trim Attack Surface    Minimize the App's Attack Surface
-I    Implement Latest Apple Security APIs    Use Apple's Latest Security APIs
-S    SDK & Supply Chain Checks    (Bonus: OWASP M2)
-T    Tamper & Binary Protection    (Bonus: OWASP M7)
+
+| Letter | Security Principle | Matches Your List |
+| :--- | :--- | :--- |
+| **M** | **M**emory Safety | Memory Safety |
+| **A** | **A**uthentication & **A**uthorization | Authentication & Authorization |
+| **D** | **D**ata Encryption | Data Encryption |
+| **S** | **S**ecure Storage | Secure Storage |
+| **C** | **C**ommunication Security (TLS/Pinning) | Secure Network Communication |
+| **I** | **I**nput Validation | Input Validation |
+| **E** | **E**rror Handling | Proper Error Handling |
+| **N** | **N**ever Hardcode Secrets | Avoid Hardcoding Secrets |
+| **T** | **T**rim Attack Surface | Minimize the App's Attack Surface |
+| **I** | **I**mplement Latest Apple Security APIs | Use Apple's Latest Security APIs |
+| **S** | **S**DK & Supply Chain Checks | *(Bonus: OWASP M2)* |
+| **T** | **T**amper & Binary Protection | *(Bonus: OWASP M7)* |
+
 
 
 
