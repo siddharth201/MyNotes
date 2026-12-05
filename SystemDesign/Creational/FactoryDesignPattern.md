@@ -145,28 +145,29 @@ payment.pay(amount: 500)
 
 ## 6️⃣ Why THIS is Factory Pattern? (Interview Explanation)
 
-✔ Object creation is **centralized**
-✔ Caller depends on **Payment (abstraction)**
-✔ Concrete classes are **hidden**
-✔ Easy to add new payment type
-✔ Follows **SOLID principles (OCP + DIP)**
+✔ Object creation is **centralized**  
+✔ Caller depends on **Payment (abstraction)**  
+✔ Concrete classes are **hidden**  
+✔ Easy to add new payment type  
+✔ Follows **SOLID principles (OCP + DIP)**  
 
 ---
 
 ## 7️⃣ Factory is NOT about ❌
 
-❌ Avoiding `init()`
-❌ Creating only one object (that’s Singleton)
-❌ Reducing lines of code
+❌ Avoiding `init()`  
+❌ Creating only one object (that’s Singleton)  
+❌ Reducing lines of code  
 
 ---
 
+## Important
 ## 8️⃣ Factory IS about ✅ (MEMORIZE THIS)
 
-✅ **Hiding object creation**
-✅ **Returning abstraction (protocol)**
-✅ **Encapsulating decision logic**
-✅ **Reducing coupling**
+✅ **Hiding object creation**  
+✅ **Returning abstraction (protocol)**  
+✅ **Encapsulating decision logic**  
+✅ **Reducing coupling**  
 
 ---
 
