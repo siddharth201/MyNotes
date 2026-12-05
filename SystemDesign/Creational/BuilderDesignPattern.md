@@ -31,9 +31,9 @@ User(name: "Amit",
 
 This is:
 
-❌ Hard to read
-❌ Easy to misuse
-❌ Error-prone
+❌ Hard to read  
+❌ Easy to misuse  
+❌ Error-prone  
 
 Builder fixes this.
 
@@ -43,11 +43,11 @@ Builder fixes this.
 
 Think **Builder** when:
 
-✅ Object has many parameters
-✅ Many optional fields
-✅ Need validation before creation
-✅ Want readable construction
-✅ Want immutable final object
+✅ Object has many parameters  
+✅ Many optional fields  
+✅ Need validation before creation  
+✅ Want readable construction  
+✅ Want immutable final object  
 
 Memory hook:
 
