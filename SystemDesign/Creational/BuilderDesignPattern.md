@@ -198,11 +198,11 @@ do {
 
 ## 🧠 Why This Is Production Grade
 
-✔ Fluent interface
-✔ Validation before creation
-✔ Immutable product
-✔ Defaults supported
-✔ Easy to extend
+✔ Fluent interface  
+✔ Validation before creation  
+✔ Immutable product  
+✔ Defaults supported  
+✔ Easy to extend  
 
 ---
 
