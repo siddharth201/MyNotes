@@ -31,11 +31,11 @@ Factory solves this by:
 
 Think **Factory** when you hear or see:
 
-✅ “Based on some condition, create different objects”
-✅ `switch` / `if-else` creating multiple subclasses
-✅ Caller **should not care** about exact class
-✅ Future **new types may be added**
-✅ You want to **hide `init()` logic**
+✅ “Based on some condition, create different objects”  
+✅ `switch` / `if-else` creating multiple subclasses  
+✅ Caller **should not care** about exact class  
+✅ Future **new types may be added**  
+✅ You want to **hide `init()` logic**  
 
 👉 **Rule to memorize**
 
