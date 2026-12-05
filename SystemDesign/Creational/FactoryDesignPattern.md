@@ -272,9 +272,9 @@ payment.pay()
 
 ### Characteristics
 
-✅ Central factory class
-✅ Uses switch / if
-❌ Need to modify factory when new type added
+✅ Central factory class  
+✅ Uses switch / if  
+❌ Need to modify factory when new type added  
 
 ---
 
@@ -282,8 +282,8 @@ payment.pay()
 
 ### What it is
 
-Base class defines a **factory method**.
-Subclasses decide which object to create.
+Base class defines a **factory method**.  
+Subclasses decide which object to create.   
 
 ### Structure
 
@@ -355,9 +355,9 @@ screen.show()
 
 ### Characteristics
 
-✅ No switch-case
-✅ Uses polymorphism
-✅ Open for extension
+✅ No switch-case  
+✅ Uses polymorphism  
+✅ Open for extension  
 
 ---
 
