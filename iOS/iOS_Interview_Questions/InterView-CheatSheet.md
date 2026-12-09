@@ -156,7 +156,7 @@ When should you use SSL Pinning?
 
 **4. Background:** App is running code in the background but not visible to the user.
 
-5. Suspended: App is in memory but not executing code, ready to be resumed quickly.
+**5. Suspended:** App is in memory but not executing code, ready to be resumed quickly.
 </details>
 
 </details>
