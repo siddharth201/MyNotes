@@ -1,5 +1,27 @@
 
 <details>
+<summary>$\color{red}{\huge{\textbf{1. iOS Basics}}}$</summary>
+
+<details>
+<summary><b>Q. Can you explain the iOS Application Lifecycle?</b></summary>
+
+(NIABS)
+
+**1. Not Running:** App is not launched or has been terminated.
+
+**2. Inactive:** App is running but not receiving events (e.g., incoming call).
+
+**3. Active:** App is running in the foreground and receiving user input.
+
+**4. Background:** App is running code in the background but not visible to the user.
+
+**5. Suspended:** App is in memory but not executing code, ready to be resumed quickly.
+</details>
+
+</details>
+
+
+<details>
 <summary>$\color{red}{\huge{\textbf{15. Application Security in iOS Apps}}}$</summary>
 
 ## Q1: What are the fundamental secure coding principles for iOS development?
@@ -140,23 +162,4 @@ When should you use SSL Pinning?
 </details>
 
 
-<details>
-<summary>$\color{red}{\huge{\textbf{1. iOS Basics}}}$</summary>
 
-<details>
-<summary><b>Q. Can you explain the iOS Application Lifecycle?</b></summary>
-
-(NIABS)
-
-**1. Not Running:** App is not launched or has been terminated.
-
-**2. Inactive:** App is running but not receiving events (e.g., incoming call).
-
-**3. Active:** App is running in the foreground and receiving user input.
-
-**4. Background:** App is running code in the background but not visible to the user.
-
-**5. Suspended:** App is in memory but not executing code, ready to be resumed quickly.
-</details>
-
-</details>
