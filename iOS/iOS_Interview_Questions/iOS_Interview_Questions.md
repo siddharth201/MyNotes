@@ -972,7 +972,7 @@ Also belongs to the type, but **can be overridden by subclasses**.
 
 ### **Overriding**
 
-• `static` → Cannot be overridden.
+• `static` → Cannot be overridden.  
 • `class` → Can be overridden in subclasses.
 
 ---
