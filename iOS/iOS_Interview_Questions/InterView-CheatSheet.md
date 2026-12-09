@@ -142,3 +142,10 @@ When should you use SSL Pinning?
 
 <details>
 <summary>$\color{red}{\huge{\textbf{1. iOS Basics}}}$</summary>
+
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
+
+</details>
