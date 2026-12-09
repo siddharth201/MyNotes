@@ -772,7 +772,7 @@ When you assign or pass them, only a **reference (pointer)** to the same data is
 
 ### **Examples**
 
-**Value Types →** `struct`, `enum`, `tuple`
+**Value Types →** `struct`, `enum`, `tuple`  
 **Reference Types →** `class`, `closure`
 
 
