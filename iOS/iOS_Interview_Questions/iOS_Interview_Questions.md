@@ -775,12 +775,14 @@ When you assign or pass them, only a **reference (pointer)** to the same data is
 **Value Types →** `struct`, `enum`, `tuple`  
 **Reference Types →** `class`, `closure`
 
+---
 
 ### **Memory Behavior**
 
 • Value types are stored in **stack memory**.  
 • Reference types are stored in **heap memory** (and managed by ARC – Automatic Reference Counting).
 
+---  
 
 ### **Copying Behavior**
 
