@@ -931,7 +931,7 @@ Are you deciding whether to use a struct or a class for a specific data entity o
 
 ### **Performance**
 
-• Value types (structs) are generally **faster and lightweight** because they live on the stack.
+• Value types (structs) are generally **faster and lightweight** because they live on the stack.  
 • Reference types (classes) are **heavier** due to heap allocation and ARC overhead.
 
 ---
