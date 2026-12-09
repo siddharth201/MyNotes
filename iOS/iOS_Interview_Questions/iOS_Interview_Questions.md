@@ -884,7 +884,7 @@ A `class` is a **reference type**. When you instantiate a class, the variable do
 
 Because of this, declaring a class instance with `let` **only freezes the pointer, not the data it points to.** 
 
-#### The Rules of Class Mutability:
+### The Rules of Class Mutability:
 
 * **Declared with `let`:** You cannot point this variable to a *new* instance of the class. However, you **can** freely modify any `var` properties inside that instance.
 * **No `mutating` keyword:** Class methods can alter internal properties freely without any special keywords because they are modifying the shared heap memory directly.
