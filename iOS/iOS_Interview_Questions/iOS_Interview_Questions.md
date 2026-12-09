@@ -929,7 +929,6 @@ currentSession.updateToken(newPrivilege: "abc789") // ✅ Works perfectly!
 
 When building robust architectures (like offline synchronization or data repositories), **Structs are highly preferred for Data Models.** Because structs enforce value mutability, they are inherently **thread-safe**. If you pass a struct model to a background thread to sync with a remote database, you don't have to worry about the main thread changing that model's data mid-flight. Classes, on the other hand, require careful synchronization (like actors or locks) because multiple parts of your app can hold a reference to the exact same instance and mutate it simultaneously.
 
-Are you deciding whether to use a struct or a class for a specific data entity or manager component in your architecture right now?
 
 ---
 
