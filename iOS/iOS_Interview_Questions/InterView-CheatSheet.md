@@ -144,7 +144,7 @@ When should you use SSL Pinning?
 <summary>$\color{red}{\huge{\textbf{1. iOS Basics}}}$</summary>
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Q. Can you explain the iOS Application Lifecycle?</b></summary>
 
 </details>
 
