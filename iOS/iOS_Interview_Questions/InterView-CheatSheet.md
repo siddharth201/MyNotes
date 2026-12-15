@@ -96,7 +96,7 @@ Interview-Friendly Definition (The 30-Second Pitch)
 **Per** - Performance
 **M**   - Mutability Difference
 **I**   - Identity
-**I**   - 
+**I**   - Inheritance
 ****
 </details>
 
