@@ -145,6 +145,60 @@ DatabaseService
 <details>
 <summary><b>Initializers in Swift</b></summary>
 
+
+| Letter | Initializer | Remember              |
+| ------ | ----------- | --------------------- |
+| D      | Default     | `init()`              |
+| M      | Memberwise  | Generated for structs |
+| C      | Custom      | `init(...)`           |
+| F      | Failable    | `init?()`             |
+| T      | Throwing    | `init throws`         |
+| C      | Convenience | `convenience init`    |
+| R      | Required    | `required init`       |
+| O      | Overriding  | `override init`       |
+
+## **2. Remember them in 3 groups**
+
+Instead of memorizing eight individually, divide them into three categories.
+
+**Group 1 – How do we create an instance?**
+
+- Default
+- Memberwise
+- Custom
+
+D M C
+
+**Group 2 – What happens during initialization?**
+
+- Failable
+- Throwing
+
+F T
+
+**Group 3 – Class initialization and inheritance**
+
+- Convenience
+- Required
+- Overriding
+
+C R O
+
+## **3. One-line revision trick**
+
+| Initializer | One-line memory trick                          |
+| ----------- | ---------------------------------------------- |
+| Default     | Create without arguments                       |
+| Memberwise  | Initialize using properties                    |
+| Custom      | We define initialization logic                 |
+| Failable    | May return `nil`                               |
+| Throwing    | May throw an error                             |
+| Convenience | Simplifies initialization                      |
+| Required    | Subclasses must provide or inherit it          |
+| Overriding  | Replaces superclass initializer implementation |
+
+**Important:** These eight are useful initializer categories and forms, not eight mutually exclusive Swift language types. For example, an initializer can be both `required` and `override`.
+
 </details>
 
 </details>
