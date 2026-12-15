@@ -240,7 +240,57 @@ case .delivered(let receiver):
 <details>
 <summary><b>Why Enums don't have Stored Properties?</b></summary>
 
+Enums in Swift cannot have **instance stored properties** because they are designed to represent a single choice from mutually exclusive states (an **"OR"** relationship), not a container that holds multiple independent values at once (an **"AND"** relationship).
 
+### 3 Reasons to Mention in an Interview
+
+1. **Memory Layout:** Under the hood, an enum is a *tagged union*. Its memory footprint is just big enough to hold a small tag (identifying the active case) plus the largest case's associated value. Unlike a `struct` or `class`, it does not allocate fixed memory slots for shared instance fields.
+2. **Design Separation:** If an object needs shared stored data *and* a state, Swift enforces clean separation by having you wrap the `enum` inside a `struct`.
+3. **Associated Values Already Handle Case Data:** If data only applies to a specific case, associated values store it without forcing unrelated cases to carry unused properties.
+
+---
+
+### What Enums *Can* Have (Common Interview Gotcha)
+
+While **instance** stored properties are not allowed, enums *can* have:
+
+* **Computed properties:** Calculated dynamically based on `self`.
+* **Static stored properties:** Belong to the enum type itself, not to individual instances.
+
+```swift
+enum OrderStatus {
+    case pending
+    case shipped
+    
+    // ❌ Error: Enums must not contain stored properties
+    // var orderId: Int
+    
+    // ✅ Allowed: Static stored property (belongs to the type)
+    static let defaultStatus = OrderStatus.pending
+    
+    // ✅ Allowed: Computed property (calculated on the fly)
+    var isComplete: Bool {
+        self == .shipped
+    }
+}
+
+```
+
+### The Idiomatic Solution: `struct` + `enum`
+
+When you need stored properties alongside enum states, combine them in a `struct`:
+
+```swift
+struct Order {
+    let orderId: Int          // Stored property (always present)
+    var status: OrderStatus   // Enum (mutually exclusive state)
+}
+
+```
+
+### The 15-Second Interview Answer
+
+> "Enums can't have instance stored properties because they represent mutually exclusive states rather than a collection of fields. Under the hood, an enum's memory only holds the active case and its associated values. If I need stored data alongside states, I wrap the enum inside a `struct`—and if I just need derived values, I use computed properties or `static` properties."
 </details>
 
 ---
