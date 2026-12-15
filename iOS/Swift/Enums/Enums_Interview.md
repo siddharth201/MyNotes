@@ -1,11 +1,7 @@
 
 
 <details>
-<summary><b>Explanation</b></summary>
-
-</details>
-
----
+<summary><b>What is Enums in Swift ? How to explain it in interview in Simple way ?</b></summary>
 
 Use **FARMS** — it follows the **exact speaking order** of your answer from start to finish:
 
@@ -70,3 +66,8 @@ case .failure(let code, let message):
 
 * **Mention `CaseIterable`:** Conforming an enum to `CaseIterable` gives you `.allCases`, allowing you to loop through every option easily.
 * **Enum vs. Struct:** If an interviewer asks when to use an enum over a struct, say: *"Use a **struct** when an object has multiple properties at the same time (an 'AND' relationship). Use an **enum** when something can only be one of several mutually exclusive states (an 'OR' relationship)."*
+
+</details>
+
+---
+
