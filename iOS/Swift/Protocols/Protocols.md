@@ -155,7 +155,13 @@ class LoginViewModel {
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain Bit more about
+
+```Text
+Properties (get / get set) & mutating Methods</b></summary>
+```
+
+
 
 </details>
 
