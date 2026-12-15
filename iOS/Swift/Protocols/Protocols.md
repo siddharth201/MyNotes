@@ -158,9 +158,9 @@ class LoginViewModel {
 <summary><b>Explain Bit more about
 
 ```Text
-Properties (get / get set) & mutating Methods</b>
+Properties (get / get set) & mutating Methods
 ```
-</summary>
+</b></summary>
   
 
 ### 1. Protocol Properties (`{ get }` vs. `{ get set }`)
