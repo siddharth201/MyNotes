@@ -65,7 +65,18 @@ Follow **P → A → C → E** in exact speaking order:
 <details>
 <summary><b>Explain Protocols in Swift</b></summary>
 
+Interview-Friendly Definition (The 30-Second Pitch)
 
+> In Swift, a protocol is a contract that defines what properties and methods a type must have, without dictating how they are implemented. Unlike class inheritance, any type—struct, class, or enum—can adopt multiple protocols. Using protocol extensions, I can also share reusable default implementations across types. They are the backbone of Protocol-Oriented Programming and my go-to tool for decoupling code in delegation, dependency injection, and unit testing.
+
+### Mnemonic to Remember It: CARD
+
+**Follow C → A → R → D in exact speaking order:**
+
+- C — Contract (Blueprint): Defines required properties and methods (what, not how).
+- A — Any type: Works with struct, class, and enum, and supports multiple conformance.
+- R — Reusable defaults: Protocol extensions provide default implementations (Protocol-Oriented Programming).
+- D — Decoupling: Powers delegation, dependency injection, and easy mocking in unit tests.
 </details>
 
 </details>
