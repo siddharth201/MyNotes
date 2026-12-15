@@ -71,5 +71,10 @@ case .failure(let code, let message):
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
 
