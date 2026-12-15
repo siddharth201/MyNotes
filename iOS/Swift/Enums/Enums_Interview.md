@@ -73,7 +73,7 @@ case .failure(let code, let message):
 
 <details>
 <summary><b>Explain below with small example -
- `If an interviewer asks when to use an enum over a struct, say: "Use a struct when an object has multiple properties at the same time (an 'AND' relationship). Use an enum when something can only be one of several mutually exclusive states (an 'OR' relationship).`</b></summary>
+ If an interviewer asks when to use an enum over a struct, say: "Use a struct when an object has multiple properties at the same time (an 'AND' relationship). Use an enum when something can only be one of several mutually exclusive states (an 'OR' relationship).</b></summary>
 
 </details>
 
