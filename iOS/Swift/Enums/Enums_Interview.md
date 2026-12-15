@@ -238,7 +238,8 @@ case .delivered(let receiver):
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Why Enums don't have Stored Properties?</b></summary>
+
 
 </details>
 
