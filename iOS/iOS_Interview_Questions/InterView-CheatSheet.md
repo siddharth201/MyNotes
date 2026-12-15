@@ -90,8 +90,8 @@ Interview-Friendly Definition (The 30-Second Pitch)
 **V** - Value Type
 **R** - Reference Type
 **I** - Initializer Difference
-**D** - 
-****
+**D** - Deinitializer
+**ARC** - 
 ****
 ****
 ****
