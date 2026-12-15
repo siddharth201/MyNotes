@@ -99,6 +99,15 @@ Interview-Friendly Definition (The 30-Second Pitch)
 **I**   - Inheritance
 
 ### When to use Struct
+
+(MI)
+Use struct when:
+
+✅ model data
+✅ independent values
+✅ no shared ownership
+✅ immutable data preferred
+
 </details>
 
 </details>
