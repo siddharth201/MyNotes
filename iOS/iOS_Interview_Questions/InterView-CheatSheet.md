@@ -120,7 +120,7 @@ Size
 Rectangle
 Configuration
 ```
-
+### When to use Class
 </details>
 
 </details>
