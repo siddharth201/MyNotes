@@ -134,5 +134,11 @@ Using an `enum` makes that bug impossible at compile time because an order can o
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+
+</details>
+
+---
 
