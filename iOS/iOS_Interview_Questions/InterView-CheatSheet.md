@@ -110,7 +110,15 @@ Use struct when:
 
 #### Examples:
 ```Text
-
+User
+Product
+Address
+APIRequest
+APIResponse
+Point
+Size
+Rectangle
+Configuration
 ```
 
 </details>
