@@ -93,7 +93,7 @@ Interview-Friendly Definition (The 30-Second Pitch)
 **D**   - Deinitializer
 **ARC** - ARC (Automatic Reference Counting)
 **T**   - Thread Safety
-**Per** - 
+**Per** - Performance
 ****
 ****
 ****
