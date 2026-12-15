@@ -252,7 +252,8 @@ If an interviewer asks why `mutating` exists in protocols at all, the clean answ
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain Bit more about associatedtype</b></summary>
+
 
 </details>
 
