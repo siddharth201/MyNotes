@@ -310,8 +310,48 @@ enum CoffeeSize {
     case medium = "Medium"
     case large = "Large"
 }</b></summary>
+  
+
+The first version **compiles**; the second version throws a **compile-time error**.
+
+### Why the Second Version Fails
+
+Swift does not infer a raw value type from the cases. Whenever you assign raw values using `=`, you must explicitly declare the raw type (`String`, `Int`, `Double`, etc.) in the enum header.
+
+```swift
+// ❌ Compile Error: Enum case cannot have a raw value if the enum does not have a raw type
+enum CoffeeSize {
+    case small = "Small"
+    case medium = "Medium"
+    case large = "Large"
+}
+
+```
+
+---
+
+### What `: String` Actually Gives You
+
+Adding `: String` tells the compiler to automatically conform the enum to the `RawRepresentable` protocol, which unlocks two built-in features:
+
+1. **`.rawValue` property:** Read the underlying string from any case.
+```swift
+let size = CoffeeSize.small
+print(size.rawValue) // "Small"
+
+```
 
 
+2. **Failable initializer `init?(rawValue:)`:** Safely convert a string (like JSON from an API) back into an enum case.
+```swift
+let valid = CoffeeSize(rawValue: "Medium") // Optional(CoffeeSize.medium)
+let invalid = CoffeeSize(rawValue: "Venti") // nil
+
+```
+
+
+
+*(Bonus: With `: String`, if you omit `= "..."`, Swift automatically uses the case name itself as the raw value—e.g., `case small` defaults to `"small"`. You only need `= "Small"` here because you want it capitalized.)*
 
 </details>
 
