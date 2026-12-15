@@ -94,8 +94,8 @@ Interview-Friendly Definition (The 30-Second Pitch)
 **ARC** - ARC (Automatic Reference Counting)
 **T**   - Thread Safety
 **Per** - Performance
-****
-****
+**M**   - Mutability Difference
+**I**   - 
 ****
 </details>
 
