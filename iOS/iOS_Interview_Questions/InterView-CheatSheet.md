@@ -102,10 +102,10 @@ Interview-Friendly Definition (The 30-Second Pitch)
 
 Use struct when: MINI
 
-✅ model data
-✅ independent values
-✅ no shared ownership
-✅ immutable data preferred
+✅ model data  
+✅ independent values  
+✅ no shared ownership  
+✅ immutable data preferred  
 
 #### Examples:
 ```Text
@@ -123,11 +123,11 @@ Configuration
 
 Use class when: SOLID
 
-✅ shared mutable state needed
-✅ object identity matters
-✅ lifecycle matters
-✅ inheritance needed
-✅ deinit needed
+✅ shared mutable state needed  
+✅ object identity matters  
+✅ lifecycle matters  
+✅ inheritance needed  
+✅ deinit needed  
 
 Examples:
 ```Text
