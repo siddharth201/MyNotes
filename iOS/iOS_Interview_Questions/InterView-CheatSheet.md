@@ -129,7 +129,7 @@ Use class when: SOLID
 ✅ inheritance needed
 ✅ deinit needed
 
-
+Examples:
 </details>
 
 </details>
