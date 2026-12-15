@@ -74,8 +74,65 @@ case .failure(let code, let message):
 <details>
 <summary><b>Explain below with small example -
  If an interviewer asks when to use an enum over a struct, say: "Use a struct when an object has multiple properties at the same time (an 'AND' relationship). Use an enum when something can only be one of several mutually exclusive states (an 'OR' relationship).</b></summary>
+ 
+ Think of an e-commerce checkout to see the difference clearly.
+
+### Struct = "AND" (All properties exist together)
+
+A `User` needs a name **AND** an email **AND** a shipping address all at the same time.
+
+```swift
+struct User {
+    let name: String
+    let email: String
+    let address: String
+}
+
+// Holds all 3 values simultaneously
+let customer = User(name: "Aarav", email: "aarav@example.com", address: "Mumbai")
+
+```
+
+### Enum = "OR" (Only one state at a time)
+
+A `PaymentMethod` for an order can be a credit card **OR** UPI **OR** cash on delivery—never all three at once.
+
+```swift
+enum PaymentMethod {
+    case creditCard(number: String)
+    case upi(id: String)
+    case cashOnDelivery
+}
+
+// Holds strictly ONE option at a time
+let payment = PaymentMethod.upi(id: "aarav@upi")
+
+```
+
+---
+
+### Why Interviewers Love This Distinction
+
+If you mistakenly use a `struct` for an "OR" relationship, you can accidentally create impossible states:
+
+```swift
+// Bad design using a Struct
+struct OrderStatus {
+    var isPending: Bool
+    var isShipped: Bool
+    var isCancelled: Bool
+}
+
+// Bug: An order can be both shipped AND cancelled at the same time
+let badOrder = OrderStatus(isPending: false, isShipped: true, isCancelled: true)
+
+```
+
+Using an `enum` makes that bug impossible at compile time because an order can only be `.pending`, `.shipped`, **OR** `.cancelled`.
 
 </details>
 
 ---
+
+
 
