@@ -131,6 +131,12 @@ Use class when: SOLID
 
 Examples:
 ```Text
+ViewModel
+NetworkManager
+Coordinator
+CacheManager
+SessionManager
+DatabaseService
 ```
 </details>
 
