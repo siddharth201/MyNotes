@@ -161,7 +161,91 @@ class LoginViewModel {
 Properties (get / get set) & mutating Methods</b></summary>
 ```
 
+### 1. Protocol Properties (`{ get }` vs. `{ get set }`)
 
+In a protocol, properties are **always declared with `var**`—never `let`—because a protocol only defines the **minimum access level**, not whether the property is stored or computed.
+
+* **`{ get }` (Read-only minimum):** The property must be *at least* readable. A conforming type can implement it as a `let` constant, a `var` stored property, or a computed property.
+* **`{ get set }` (Read & Write):** The property must be both readable and writable. It **cannot** be a `let` constant or a read-only computed property.
+
+```swift
+protocol BankAccount {
+    var accountNumber: String { get }    // Must be readable
+    var balance: Double { get set }      // Must be readable AND writable
+}
+
+struct SavingsAccount: BankAccount {
+    let accountNumber: String            // ✅ 'let' satisfies '{ get }'
+    var balance: Double                  // ✅ 'var' satisfies '{ get set }'
+}
+
+struct DemoAccount: BankAccount {
+    var accountNumber: String            // ✅ 'var' ALSO satisfies '{ get }' (extra write access is allowed)
+    
+    // ✅ Computed property with both get & set satisfies '{ get set }'
+    private var _balance: Double = 0
+    var balance: Double {
+        get { _balance }
+        set { _balance = max(0, newValue) }
+    }
+}
+
+```
+
+| Protocol Requirement | `let` Constant | `var` Stored | Read-Only Computed | Read-Write Computed |
+| --- | --- | --- | --- | --- |
+| **`{ get }`** | ✅ | ✅ | ✅ | ✅ |
+| **`{ get set }`** | ❌ | ✅ | ❌ | ✅ |
+
+**Interview Gotcha:** `{ get }` does **not** mean "must be immutable." It means "must be readable." Also, `{ set }` alone is not valid syntax in Swift.
+
+---
+
+### 2. `mutating` Methods in Protocols
+
+Because `struct` and `enum` are **value types**, their properties cannot be modified inside a normal method. If a protocol method needs to modify `self` (the instance's own properties), you must mark it `mutating` in the protocol definition.
+
+* **For `struct` and `enum`:** You **must** write `mutating` when implementing the method.
+* **For `class`:** You **do not** write `mutating`, because classes are reference types and can always modify their properties.
+
+```swift
+protocol Switchable {
+    var isOn: Bool { get set }
+    mutating func toggle()
+}
+
+// Value type (Struct) -> MUST use 'mutating'
+struct LightSwitch: Switchable {
+    var isOn: Bool = false
+    
+    mutating func toggle() {
+        isOn.toggle()
+    }
+}
+
+// Reference type (Class) -> NO 'mutating' keyword needed
+class SmartBulb: Switchable {
+    var isOn: Bool = false
+    
+    func toggle() {
+        isOn.toggle()
+    }
+}
+
+```
+
+**Interview Gotcha:** If you call a `mutating` method on a `struct` instance, that instance must be declared with `var`, not `let`:
+
+```swift
+let fixedSwitch = LightSwitch()
+// fixedSwitch.toggle()  ❌ Compile Error: cannot use mutating member on immutable value
+
+var workingSwitch = LightSwitch()
+workingSwitch.toggle()   // ✅ Works (isOn is now true)
+
+```
+
+If an interviewer asks why `mutating` exists in protocols at all, the clean answer is: *"Protocols support both value types and reference types. Marking a method `mutating` lets structs and enums modify their own state when conforming, while classes simply ignore the keyword."*
 
 </details>
 
