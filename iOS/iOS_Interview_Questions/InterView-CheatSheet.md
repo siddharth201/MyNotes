@@ -81,7 +81,10 @@ Interview-Friendly Definition (The 30-Second Pitch)
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
 
 </details>
 
