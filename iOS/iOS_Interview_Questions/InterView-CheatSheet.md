@@ -142,7 +142,10 @@ DatabaseService
 
 ---
 
+<details>
+<summary><b>Initializers in Swift</b></summary>
 
+</details>
 
 </details>
 
