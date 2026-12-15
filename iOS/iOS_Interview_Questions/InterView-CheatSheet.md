@@ -60,7 +60,12 @@ Follow **P → A → C → E** in exact speaking order:
 * **E — Excludes stored properties & overrides:** No instance stored properties, no property observers on existing properties, and no overriding existing methods.
 </details>
 
+---
 
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
 
 </details>
 
