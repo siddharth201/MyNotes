@@ -82,8 +82,21 @@ Interview-Friendly Definition (The 30-Second Pitch)
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain Class vs Struct</b></summary>
 
+
+**V R** ki **I D**  **ARC T** **Per MII** legi
+
+**V** - Value Type
+**R** - Reference Type
+****
+****
+****
+****
+****
+****
+****
+****
 </details>
 
 </details>
