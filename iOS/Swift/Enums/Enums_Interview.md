@@ -297,7 +297,21 @@ struct Order {
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>enum CoffeeSize: String {
+    case small = "Small"
+    case medium = "Medium"
+    case large = "Large"
+}
+
+vs
+
+enum CoffeeSize {
+    case small = "Small"
+    case medium = "Medium"
+    case large = "Large"
+}</b></summary>
+
+
 
 </details>
 
