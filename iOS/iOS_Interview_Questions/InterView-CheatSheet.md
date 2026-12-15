@@ -100,7 +100,7 @@ Interview-Friendly Definition (The 30-Second Pitch)
 
 ### When to use Struct
 
-(MI)
+(MINI)
 Use struct when:
 
 ✅ model data
