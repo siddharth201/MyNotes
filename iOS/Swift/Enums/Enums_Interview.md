@@ -1,5 +1,12 @@
 
 
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
+
+---
+
 Use **FARMS** — it follows the **exact speaking order** of your answer from start to finish:
 
 * **F — Fixed value type:** Groups a fixed set of related options so the compiler guarantees type safety (no invalid values).
