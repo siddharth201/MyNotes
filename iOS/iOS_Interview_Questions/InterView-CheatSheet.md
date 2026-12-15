@@ -97,7 +97,8 @@ Interview-Friendly Definition (The 30-Second Pitch)
 **M**   - Mutability Difference
 **I**   - Identity
 **I**   - Inheritance
-****
+
+### When to use Struct
 </details>
 
 </details>
