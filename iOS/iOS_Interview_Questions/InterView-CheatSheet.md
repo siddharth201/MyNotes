@@ -44,6 +44,11 @@ Just walk through **F → A → R → M → S** in three natural beats:
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
+
 </details>
 
 ---
