@@ -87,16 +87,16 @@ Interview-Friendly Definition (The 30-Second Pitch)
 
 **V R** ki **I D**  **ARC T** **Per MII** legi
 
-**V**   - Value Type
-**R**   - Reference Type
-**I**   - Initializer Difference
-**D**   - Deinitializer
-**ARC** - ARC (Automatic Reference Counting)
-**T**   - Thread Safety
-**Per** - Performance
+**V**   - Value Type  
+**R**   - Reference Type  
+**I**   - Initializer Difference  
+**D**   - Deinitializer  
+**ARC** - ARC (Automatic Reference Counting)  
+**T**   - Thread Safety  
+**Per** - Performance   
 **M**   - Mutability Difference
-**I**   - Identity
-**I**   - Inheritance
+**I**   - Identity  
+**I**   - Inheritance  
 
 ### When to use Struct
 
