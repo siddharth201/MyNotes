@@ -158,8 +158,9 @@ class LoginViewModel {
 <summary><b>Explain Bit more about
 
 ```Text
-Properties (get / get set) & mutating Methods</b></summary>
+Properties (get / get set) & mutating Methods</b>
 ```
+</summary>
 
 ### 1. Protocol Properties (`{ get }` vs. `{ get set }`)
 
@@ -246,6 +247,7 @@ workingSwitch.toggle()   // ✅ Works (isOn is now true)
 ```
 
 If an interviewer asks why `mutating` exists in protocols at all, the clean answer is: *"Protocols support both value types and reference types. Marking a method `mutating` lets structs and enums modify their own state when conforming, while classes simply ignore the keyword."*
+  
 
 </details>
 
