@@ -108,6 +108,8 @@ Use struct when:
 ✅ no shared ownership
 ✅ immutable data preferred
 
+
+
 </details>
 
 </details>
