@@ -297,7 +297,7 @@ struct Order {
 ---
 
 <details>
-<summary><b>
+<summary><b> Explain 
 
 ```swift
 enum CoffeeSize: String {
@@ -308,11 +308,14 @@ enum CoffeeSize: String {
 ```
 vs
 
+```Swift
 enum CoffeeSize {
     case small = "Small"
     case medium = "Medium"
     case large = "Large"
-}</b></summary>
+}
+```
+</b></summary>
   
 
 The first version **compiles**; the second version throws a **compile-time error**.
