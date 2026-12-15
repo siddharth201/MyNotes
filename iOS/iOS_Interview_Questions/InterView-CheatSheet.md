@@ -95,6 +95,7 @@ Interview-Friendly Definition (The 30-Second Pitch)
 **T**   - Thread Safety
 **Per** - Performance
 **M**   - Mutability Difference
+**I**   - Identity
 **I**   - 
 ****
 </details>
