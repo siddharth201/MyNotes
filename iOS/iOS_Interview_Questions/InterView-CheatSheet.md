@@ -87,12 +87,12 @@ Interview-Friendly Definition (The 30-Second Pitch)
 
 **V R** ki **I D**  **ARC T** **Per MII** legi
 
-**V** - Value Type
-**R** - Reference Type
-**I** - Initializer Difference
-**D** - Deinitializer
-**ARC** - 
-****
+**V**   - Value Type
+**R**   - Reference Type
+**I**   - Initializer Difference
+**D**   - Deinitializer
+**ARC** - ARC (Automatic Reference Counting)
+**T**   - 
 ****
 ****
 ****
