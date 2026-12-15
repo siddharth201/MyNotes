@@ -100,8 +100,7 @@ Interview-Friendly Definition (The 30-Second Pitch)
 
 ### When to use Struct
 
-(MINI)
-Use struct when:
+Use struct when: MINI
 
 ✅ model data
 ✅ independent values
@@ -121,6 +120,16 @@ Rectangle
 Configuration
 ```
 ### When to use Class
+
+Use class when: SOLID
+
+✅ shared mutable state needed
+✅ object identity matters
+✅ lifecycle matters
+✅ inheritance needed
+✅ deinit needed
+
+
 </details>
 
 </details>
