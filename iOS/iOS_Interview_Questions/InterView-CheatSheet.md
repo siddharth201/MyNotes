@@ -23,6 +23,23 @@
 <details>
 <summary><b>What is Enums in Swift ?</b></summary>
 
+Use **FARMS** — it follows the **exact speaking order** of your answer from start to finish:
+
+* **F — Fixed value type:** Groups a fixed set of related options so the compiler guarantees type safety (no invalid values).
+* **A — Associated values:** Can attach custom data directly to each case.
+* **R — Raw values:** Can back cases with fixed default values (like `String` or `Int`).
+* **M — Methods & computed properties:** Not just simple labels—they can hold behavior and calculated properties.
+* **S — State modeling:** Go-to tool for modeling state cleanly and avoiding bug-prone strings or booleans.
+
+---
+
+### How It Flows in the Interview (Left to Right)
+
+Just walk through **F → A → R → M → S** in three natural beats:
+
+1. **What it is (F):** *"In Swift, an enum is a **F**ixed value type that groups related options, so the compiler blocks invalid values."*
+2. **What makes it special (A-R-M):** *"They aren't just labels—they support **A**ssociated values, **R**aw values, and **M**ethods or computed properties."*
+3. **Why you use it (S):** *"They're my go-to tool for clean **S**tate modeling instead of bug-prone strings or booleans."*
 </details>
 
 ---
