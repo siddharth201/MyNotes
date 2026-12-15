@@ -164,7 +164,8 @@ Properties (get / get set) & mutating Methods</b>
   
 
 ### 1. Protocol Properties (`{ get }` vs. `{ get set }`)
-
+  
+  
 In a protocol, properties are **always declared with `var**`—never `let`—because a protocol only defines the **minimum access level**, not whether the property is stored or computed.
 
 * **`{ get }` (Read-only minimum):** The property must be *at least* readable. A conforming type can implement it as a `let` constant, a `var` stored property, or a computed property.
