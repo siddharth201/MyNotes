@@ -45,7 +45,9 @@ Just walk through **F → A → R → M → S** in three natural beats:
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain Extension in Swift?</b></summary>
+
+
 
 </details>
 
