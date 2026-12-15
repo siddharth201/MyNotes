@@ -183,7 +183,7 @@ Swift **cannot** automatically synthesize `CaseIterable` for enums that have **a
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain AssociatedValues with example</b></summary>
 
 
 
