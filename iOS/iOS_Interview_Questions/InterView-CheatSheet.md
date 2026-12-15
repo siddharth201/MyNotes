@@ -21,7 +21,7 @@
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>What is Enums in Swift ?</b></summary>
 
 </details>
 
