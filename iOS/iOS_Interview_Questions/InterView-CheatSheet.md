@@ -47,8 +47,17 @@ Just walk through **F → A → R → M → S** in three natural beats:
 <details>
 <summary><b>Explain Extension in Swift?</b></summary>
 
+> "In Swift, an extension lets me **plug in** new functionality to any existing type—even built-in types like `String`—without touching its original source code. I can **add** computed properties, methods, and initializers, and use extensions to **conform** to protocols for cleaner code organization. The main rule to remember is that extensions **exclude** stored properties and cannot override existing methods, because they can't alter a type's underlying memory layout."
 
 
+### Mnemonic to Remember It: **PACE**
+
+Follow **P → A → C → E** in exact speaking order:
+
+* **P — Plug in functionality:** Extend existing types without modifying source code or subclassing.
+* **A — Add behavior:** Add computed properties, methods, initializers, subscripts, and nested types.
+* **C — Conform to protocols:** Group protocol conformances in separate extensions to keep code modular.
+* **E — Excludes stored properties & overrides:** No instance stored properties, no property observers on existing properties, and no overriding existing methods.
 </details>
 
 </details>
