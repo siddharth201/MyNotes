@@ -130,6 +130,8 @@ Use class when: SOLID
 ✅ deinit needed
 
 Examples:
+```Text
+```
 </details>
 
 </details>
