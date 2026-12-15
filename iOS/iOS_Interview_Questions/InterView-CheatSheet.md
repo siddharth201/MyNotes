@@ -63,7 +63,8 @@ Follow **P → A → C → E** in exact speaking order:
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain Protocols in Swift</b></summary>
+
 
 </details>
 
