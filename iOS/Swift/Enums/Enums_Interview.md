@@ -185,7 +185,53 @@ Swift **cannot** automatically synthesize `CaseIterable` for enums that have **a
 <details>
 <summary><b>Explain AssociatedValues with example</b></summary>
 
+**Associated Values** let you attach custom data directly to individual cases of an enum. Unlike raw values (where every case shares the same fixed type and value), each case with associated values can hold **different types of data**, and that data can change every time you create an instance.
 
+### Simple Example
+
+Continuing with the e-commerce theme, each delivery status needs different information:
+
+```swift
+enum DeliveryStatus {
+    case processing                                    // No extra data needed
+    case shipped(courier: String, trackingId: Int)     // Holds a String and an Int
+    case delivered(signedBy: String)                   // Holds a String
+}
+
+// Each instance carries its own specific data
+let order1 = DeliveryStatus.shipped(courier: "BlueDart", trackingId: 98234)
+let order2 = DeliveryStatus.delivered(signedBy: "Aarav")
+
+```
+
+### Reading Associated Values
+
+You extract the attached values using `let` (or `var`) inside a `switch` statement:
+
+```swift
+switch order1 {
+case .processing:
+    print("Order is being packed.")
+case .shipped(let courier, let trackingId):
+    print("Shipped via \(courier). Tracking ID: \(trackingId)")
+case .delivered(let receiver):
+    print("Delivered to \(receiver).")
+}
+// Output: Shipped via BlueDart. Tracking ID: 98234
+
+```
+
+*(Tip: If you only care about one specific case, you can use `if case .delivered(let receiver) = order2 { ... }` instead of a full `switch`.)*
+
+---
+
+### Interview Distinction: Associated Values vs. Raw Values
+
+| Feature | Raw Values | Associated Values |
+| --- | --- | --- |
+| **When set** | Predefined in the enum declaration | Passed dynamically when creating an instance |
+| **Data types** | Must be the **same** type for all cases | Can be **different** types for each case |
+| **Use case** | Fixed constants (API keys, status codes) | Dynamic state with payloads (network results, UI states) |
 
 </details>
 
