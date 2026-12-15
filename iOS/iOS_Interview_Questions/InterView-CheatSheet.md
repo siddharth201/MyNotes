@@ -108,7 +108,10 @@ Use struct when:
 ✅ no shared ownership
 ✅ immutable data preferred
 
+#### Examples:
+```Text
 
+```
 
 </details>
 
