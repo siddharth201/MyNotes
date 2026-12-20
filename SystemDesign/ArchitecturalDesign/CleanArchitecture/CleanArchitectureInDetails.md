@@ -861,4 +861,7 @@ If you're just injecting `URLSession.shared` (or a configured `URLSession` from 
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
