@@ -639,6 +639,18 @@ For your `FetchUsersUseCase`, keeping it as a `struct` is the cleanest, most idi
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>explain CodingKeys more
+
+```Swift
+enum CodingKeys: String, CodingKey {
+        case id
+        case login
+        case avatarUrl = "avatar_url"
+        case htmlUrl = "html_url"
+        case siteAdmin = "site_admin"
+    }
+```
+</b></summary>
+
 
 </details>
