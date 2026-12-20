@@ -526,4 +526,51 @@ struct GitHubUser: Identifiable, Equatable, Sendable {
 ```
 </b></summary>
 
+`import Foundation` is only there because of **`URL`**. Everything else in that struct (`Int`, `String`, `Bool`, `Identifiable`, `Equatable`, `Sendable`) comes from the Swift Standard Library and needs no import at all.
+
+### Why `Foundation` Is Allowed in the Domain Layer
+
+In Clean Architecture, the rule is **not** "zero imports"—it is **"zero framework dependencies"** (no UI, no database, no networking libraries).
+
+In Swift, `Foundation` is treated as an extension of the standard library because it provides basic value types that Swift's core library doesn't include:
+
+* `URL`
+* `Date`
+* `UUID`
+* `Decimal`
+
+Importing `Foundation` does not couple your Domain to iOS UI, networking, or storage—`Foundation` works on iOS, macOS, watchOS, and even Linux.
+
+| Import in Domain | Allowed? | Why |
+| --- | --- | --- |
+| `Foundation` | **Yes** | Provides basic value types (`URL`, `Date`, `UUID`, `Decimal`). |
+| `SwiftUI` / `UIKit` | **No** | Couples business logic to a UI framework. |
+| `CoreData` / `SwiftData` | **No** | Couples business logic to a persistence framework. |
+| `Alamofire` / `Moya` | **No** | Couples business logic to a networking library. |
+
+---
+
+### Can You Remove `import Foundation` Completely?
+
+Yes. If you want a **100% pure Swift** Entity with zero imports, you can store `avatarURL` and `profileURL` as `String`:
+
+```swift
+// Zero imports — pure Swift Standard Library
+struct GitHubUser: Identifiable, Equatable, Sendable {
+    let id: Int
+    let username: String
+    let avatarURLString: String
+    let profileURLString: String
+    let isAdmin: Bool
+}
+
+```
+
+**The trade-off:** You lose type safety. Using `URL?` guarantees the Data layer already validated the URL string during mapping (`toDomain()`), so your View doesn't have to repeatedly call `URL(string: user.avatarURLString)`.
+
+In production iOS apps, importing `Foundation` in the Domain layer for `URL`, `Date`, `UUID`, and `Decimal` is standard practice—just never import `Foundation` to use `URLSession` or `UserDefaults` inside Domain.
 </details>
+
+---
+
+
