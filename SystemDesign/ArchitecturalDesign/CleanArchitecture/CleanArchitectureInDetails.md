@@ -573,4 +573,7 @@ In production iOS apps, importing `Foundation` in the Domain layer for `URL`, `D
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
