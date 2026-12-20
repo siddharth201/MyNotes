@@ -652,5 +652,75 @@ enum CodingKeys: String, CodingKey {
 ```
 </b></summary>
 
+`CodingKeys` is a special nested `enum` that acts as a **translation map** between JSON keys and your Swift property names when using `Decodable` or `Encodable`.
 
+Without it, Swift automatically generates a hidden `CodingKeys` enum behind the scenes that expects every JSON key to match your Swift property name **exactly**. The moment a JSON key differs (like `"avatar_url"` vs `avatarUrl`), you write `CodingKeys` yourself to override that mapping.
+
+---
+
+### Line-by-Line Breakdown
+
+```swift
+enum CodingKeys: String, CodingKey {
+    case id
+    case login
+    case avatarUrl = "avatar_url"
+    case htmlUrl = "html_url"
+    case siteAdmin = "site_admin"
+}
+
+```
+
+* **`enum CodingKeys`**: The name **must** be `CodingKeys` (exact spelling and capitalization). The Swift compiler specifically looks for this name to auto-synthesize `init(from decoder:)` and `encode(to encoder:)`.
+* **`: String`**: Sets the raw value type to `String`, because JSON keys are strings.
+* **`, CodingKey`**: The protocol that lets Swift's `JSONDecoder` / `JSONEncoder` use these enum cases as lookup keys.
+* **`case id` & `case login`**: When the Swift property name matches the JSON key, you don't need to write `= "id"`. Swift automatically assigns the case name as its `String` raw value.
+* **`case avatarUrl = "avatar_url"`**: Maps the JSON key `"avatar_url"` (snake_case) to your Swift property `avatarUrl` (camelCase).
+
+---
+
+### 2 Important Rules to Remember
+
+**1. The "All-or-Nothing" Rule**
+The moment you declare `CodingKeys`, you must list **every** stored property you want decoded—even the ones that already match (`id`, `login`).
+
+* If you forget `case id`, the compiler will throw an error because `id` has no default value and is no longer being decoded.
+
+**2. Omitting a Property (Ignoring Local Fields)**
+Because of the rule above, you can intentionally omit a stored property from `CodingKeys` if it doesn't come from the API—as long as you give it a default value:
+
+```swift
+struct GitHubUserDTO: Decodable {
+    let id: Int
+    let login: String
+    var isSelected: Bool = false // Not in JSON, ignored by decoder
+
+    enum CodingKeys: String, CodingKey {
+        case id, login // isSelected is omitted safely
+    }
+}
+
+```
+
+---
+
+### Shortcut: `convertFromSnakeCase` vs. `CodingKeys`
+
+In `GitHubUserDTO`, every mismatch is purely `snake_case` → `camelCase` (`avatar_url` → `avatarUrl`). For that specific case, you can skip `CodingKeys` altogether and let `JSONDecoder` handle it:
+
+```swift
+let decoder = JSONDecoder()
+decoder.keyDecodingStrategy = .convertFromSnakeCase
+
+```
+
+**When you still need `CodingKeys`:**
+
+* **Renaming fields:** Mapping `"login"` directly to `username` (`case username = "login"`).
+* **Handling weird keys:** Keys with hyphens (`"user-id"`), reserved Swift keywords (`"class"`), or inconsistent casing (`"UserID"`).
+* **Ignoring properties:** Excluding local-only properties from decoding/encoding.
 </details>
+
+---
+
+
