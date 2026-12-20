@@ -71,4 +71,7 @@ Here is how a single button tap ("Load Profile") travels through those reference
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
