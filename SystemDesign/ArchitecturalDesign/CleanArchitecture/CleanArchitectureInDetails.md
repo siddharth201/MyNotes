@@ -726,6 +726,78 @@ decoder.keyDecodingStrategy = .convertFromSnakeCase
 <details>
 <summary><b>Can you provide Folder Structure for this project</b></summary>
 
+Here is the complete Xcode folder structure for this demo app, using a **Layer-First** layout (the cleanest approach for a single-feature or demo project):
 
+```text
+GitHubUsers/
+├── App/
+│   └── GitHubUsersApp.swift            # Composition Root (wires DI)
+│
+├── Domain/                             # Pure Swift (Foundation only for URL)
+│   ├── Entities/
+│   │   └── GitHubUser.swift
+│   ├── Repositories/
+│   │   └── UserRepositoryProtocol.swift
+│   └── UseCases/
+│       └── FetchUsersUseCase.swift
+│
+├── Data/                               # Networking, JSON, & Mapping
+│   ├── DTOs/
+│   │   └── GitHubUserDTO.swift         # Decodable + toDomain() mapper
+│   ├── Network/
+│   │   ├── GitHubAPIService.swift
+│   │   └── NetworkError.swift
+│   └── Repositories/
+│       └── UserRepositoryImpl.swift
+│
+├── Presentation/                       # SwiftUI Views & UI State
+│   ├── ViewModels/
+│   │   └── UsersViewModel.swift
+│   └── Views/
+│       ├── UsersListView.swift
+│       └── Components/
+│           └── UserRowView.swift       # Reusable row view
+│
+└── Resources/
+    └── Assets.xcassets
+
+GitHubUsersTests/                       # Mirrors the main target
+├── Domain/
+│   └── FetchUsersUseCaseTests.swift
+├── Data/
+│   ├── GitHubUserDTOTests.swift
+│   └── UserRepositoryImplTests.swift
+├── Presentation/
+│   └── UsersViewModelTests.swift
+└── Mocks/
+    ├── MockGitHubAPIService.swift
+    ├── MockUserRepository.swift
+    └── MockFetchUsersUseCase.swift
+
+```
+
+---
+
+### Scaling Tip: Layer-First vs. Feature-First
+
+* **For this demo app (1–2 screens):** Stick with the **Layer-First** structure above. Everything is easy to find and immediately shows the Clean Architecture boundaries.
+* **For a larger production app (5+ features):** Group by **Feature** first, then put `Domain`, `Data`, and `Presentation` inside each feature—with shared networking/components in a `Core/` folder:
+
+```text
+GitHubUsers/
+├── App/
+├── Core/
+│   └── Network/                        # Shared HTTPClient, NetworkError
+└── Features/
+    ├── UsersList/
+    │   ├── Domain/
+    │   ├── Data/
+    │   └── Presentation/
+    └── UserDetail/
+        ├── Domain/
+        ├── Data/
+        └── Presentation/
+
+```
 
 </details>
