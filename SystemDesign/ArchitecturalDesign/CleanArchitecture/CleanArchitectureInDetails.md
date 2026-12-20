@@ -805,6 +805,8 @@ GitHubUsers/
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Should not GitHubAPIService be a final class? since ServiceManagers should be reference type I guess?</b></summary>
+
+
 
 </details>
