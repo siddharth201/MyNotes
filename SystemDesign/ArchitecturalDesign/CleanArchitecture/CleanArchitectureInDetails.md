@@ -510,6 +510,17 @@ Would you like to add a unit test example for `UsersViewModel` pagination or see
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>As you told Entity Should not import anything but here you have written like this. Why?
+
+import Foundation
+
+// MARK: - Entity
+struct GitHubUser: Identifiable, Equatable, Sendable {
+let id: Int
+let username: String
+let avatarURL: URL?
+let profileURL: URL?
+let isAdmin: Bool
+}</b></summary>
 
 </details>
