@@ -807,6 +807,58 @@ GitHubUsers/
 <details>
 <summary><b>Should not GitHubAPIService be a final class? since ServiceManagers should be reference type I guess?</b></summary>
 
+It doesn't *have* to be a `final class`—in modern Swift, a **`struct`** is actually preferred when the service is **stateless**, an **`actor`** when it has **mutable state**, and a **`final class`** only when you specifically need `deinit` or `URLSessionDelegate`.
 
+### Why Your Instinct Makes Sense (And What Changed)
+
+The "ServiceManager must be a class" rule comes from older UIKit/Objective-C patterns where network managers were singletons, held mutable properties (like auth tokens or active `URLSessionDataTask` arrays), or conformed to `URLSessionDelegate` (which requires inheriting from `NSObject`).
+
+In our `GitHubAPIService`, notice what it actually holds:
+
+```swift
+struct GitHubAPIService: GitHubAPIServiceProtocol {
+    private let session: URLSession
+}
+
+```
+
+A common worry is: *"If it's a `struct`, won't copying it duplicate the networking stack?"*
+**No.** `URLSession` is already a reference type (`class`). Copying `GitHubAPIService` only copies the 8-byte pointer to the exact same `URLSession` instance—zero extra connections or memory overhead.
+
+---
+
+### `struct` vs. `actor` vs. `final class` for API Services
+
+| Type | When to Use It | Example |
+| --- | --- | --- |
+| **`struct`** *(Default)* | Stateless wrapper around `URLSession` (or an `HTTPClient`). Automatically `Sendable`, zero ARC overhead. | `GitHubAPIService` calling REST endpoints with `async/await`. |
+| **`actor`** | The service manages **mutable state** across concurrent calls. Protects against data races at compile time. | Storing/refreshing an OAuth access token, tracking rate limits, or deduplicating in-flight requests. |
+| **`final class`** | You need **`deinit`**, **Objective-C interop**, or **delegate callbacks**. | Creating a custom `URLSession` that must call `invalidateAndCancel()` in `deinit`, or conforming to `URLSessionTaskDelegate` (e.g., SSL pinning). |
+
+---
+
+### When `final class` *Is* the Right Call
+
+If your `GitHubAPIService` creates its own private `URLSession` with a delegate (for example, to handle SSL certificate pinning or background downloads), it **must** be a `final class` so it can clean up the session in `deinit` and avoid a memory leak:
+
+```swift
+final class PinningAPIService: NSObject, URLSessionDelegate, GitHubAPIServiceProtocol {
+    private lazy var session: URLSession = {
+        URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+    }()
+
+    deinit {
+        session.invalidateAndCancel()
+    }
+    // ...
+}
+
+```
+
+If you're just injecting `URLSession.shared` (or a configured `URLSession` from the Composition Root) with no mutable state, keeping `GitHubAPIService` as a `struct` is cleaner and plays nicer with Swift Concurrency's `Sendable` checks. That said, using `final class` with `private let session: URLSession` is also completely valid—you just don't gain anything from making it a reference type here.
 
 </details>
+
+---
+
+
