@@ -593,5 +593,47 @@ struct FetchUsersUseCase: FetchUsersUseCaseProtocol {
 ```
 </b></summary>
 
+Use a **`struct` by default**. Most Use Cases—like `FetchUsersUseCase`—are stateless: they only hold immutable dependencies (`let repository`) and run a function.
 
+### Why `struct` Is the Best Default
+
+* **Automatic `Sendable` conformance:** In Swift Concurrency, a `struct` whose properties are `Sendable` is automatically `Sendable`. A `class` requires `final` and strictly immutable `let` properties just to satisfy the compiler.
+* **No retain cycles:** Because a `struct` is a value type, capturing it inside a `Task` or closure won't create ARC retain cycles.
+* **Lightweight:** No heap allocation or reference-counting overhead.
+* **Protocol-based testing still works identically:** Because your `ViewModel` depends on `FetchUsersUseCaseProtocol`, you can inject a `struct` or `class` mock in tests either way.
+
+---
+
+### When Should You Use `actor` or `class` Instead?
+
+| Type | When to Use It | Example |
+| --- | --- | --- |
+| **`struct`** *(Default)* | Stateless logic with immutable dependencies. | `FetchUsersUseCase`, `ValidateEmailUseCase` |
+| **`actor`** | The Use Case manages mutable state accessed concurrently. | In-flight request deduplication, rate limiting, or an in-memory cache inside the Use Case. |
+| **`final class`** | You need `deinit` for cleanup or reference semantics. | Holding a Combine `AnyCancellable` or an observer that must tear down when the Use Case is deallocated. |
+
+*(Note: If you find yourself needing shared mutable state across multiple screens, that state usually belongs in the **Repository** or a dedicated **Store**, keeping your Use Cases thin, stateless `struct`s.)*
+
+---
+
+### Side-by-Side Comparison
+
+```swift
+// Preferred: Stateless, value type, trivially Sendable
+struct FetchUsersUseCase: FetchUsersUseCaseProtocol {
+    private let repository: UserRepositoryProtocol
+    // ...
+}
+
+// Only if you need reference semantics (extra boilerplate for Sendable)
+final class FetchUsersUseCase: FetchUsersUseCaseProtocol {
+    private let repository: UserRepositoryProtocol
+    // Must be `final` with only `let` Sendable properties to be Sendable
+}
+
+```
+
+For your `FetchUsersUseCase`, keeping it as a `struct` is the cleanest, most idiomatic Swift choice.
 </details>
+
+---
