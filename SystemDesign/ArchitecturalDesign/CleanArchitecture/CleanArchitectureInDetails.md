@@ -574,6 +574,24 @@ In production iOS apps, importing `Foundation` in the Domain layer for `URL`, `D
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Should UseCase be a Struct or a class
+
+```Swift
+struct FetchUsersUseCase: FetchUsersUseCaseProtocol {
+    private let repository: UserRepositoryProtocol
+
+    init(repository: UserRepositoryProtocol) {
+        self.repository = repository
+    }
+
+    func execute(since lastUserID: Int, perPage: Int = 30) async throws -> [GitHubUser] {
+        // Business rule example: clamp page size to valid API limits
+        let safePageSize = min(max(perPage, 1), 100)
+        return try await repository.fetchUsers(since: lastUserID, perPage: safePageSize)
+    }
+}
+```
+</b></summary>
+
 
 </details>
