@@ -862,6 +862,8 @@ If you're just injecting `URLSession.shared` (or a configured `URLSession` from 
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>In general a production grade app usually have a SSL pinning , so in that case   our service should be final class or with structure we can handle this?</b></summary>
+
+
 
 </details>
