@@ -864,6 +864,69 @@ If you're just injecting `URLSession.shared` (or a configured `URLSession` from 
 <details>
 <summary><b>In general a production grade app usually have a SSL pinning , so in that case   our service should be final class or with structure we can handle this?</b></summary>
 
+You can **still keep `GitHubAPIService` as a `struct`**—and in a production app, that is actually the cleaner design.
 
+While SSL pinning via `URLSessionDelegate` requires a **`final class`** (because `URLSessionDelegate` is an Objective-C protocol that requires inheriting from `NSObject`), your **API service** shouldn't be the delegate. Separating the two keeps your networking layer modular and follows the Single Responsibility Principle.
+
+---
+
+### Option 1: Separate Delegate + `struct` Service (Recommended)
+
+Isolate SSL pinning in its own `final class`, attach it to a `URLSession` in your Composition Root, and inject that pinned session into your stateless `struct` services.
+
+```swift
+// 1. Dedicated pinning delegate (MUST be a final class + NSObject)
+final class SSLPinningDelegate: NSObject, URLSessionDelegate, Sendable {
+    func urlSession(
+        _ session: URLSession,
+        didReceive challenge: URLAuthenticationChallenge
+    ) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+        // Validate server trust / public key hash here
+        // ...
+        return (.performDefaultHandling, nil)
+    }
+}
+
+// 2. API Service stays a clean, stateless struct
+struct GitHubAPIService: GitHubAPIServiceProtocol {
+    private let session: URLSession
+
+    init(session: URLSession) {
+        self.session = session
+    }
+    // ...
+}
+
+```
+
+Then wire them together once in your **Composition Root**:
+
+```swift
+// App / DI Container (lives for the lifetime of the app)
+let pinningDelegate = SSLPinningDelegate()
+let pinnedSession = URLSession(
+    configuration: .default,
+    delegate: pinningDelegate,
+    delegateQueue: nil
+)
+
+// Every feature's API service gets the same pinned session
+let usersService = GitHubAPIService(session: pinnedSession)
+let reposService = GitHubReposService(session: pinnedSession)
+
+```
+
+**Why this beats making `GitHubAPIService` a `final class`:**
+
+* **Reusable:** When your app grows to 15 API services, you don't duplicate SSL pinning logic or `NSObject` inheritance across all 15 classes.
+* **Memory safe:** `URLSession` holds a **strong reference** to its delegate until `invalidateAndCancel()` is called. Creating one app-wide `pinnedSession` in the Composition Root avoids retain cycles and leaks. (If you ever create short-lived sessions per screen, wrap the `URLSession` in a `final class HTTPClient` that calls `session.finishTasksAndInvalidate()` in `deinit`, and still keep your endpoint services as `struct`s.)
+
+---
+
+### Option 2: Zero-Code SSL Pinning (`NSPinnedDomains`)
+
+On iOS 14+, you don't even need a `URLSessionDelegate` class for standard public-key pinning. You can declare your pinned SHA-256 public key hashes directly in `Info.plist` under `NSAppTransportSecurity` → `NSPinnedDomains`.
+
+With `NSPinnedDomains`, iOS handles the certificate validation automatically at the OS level—meaning you can use `URLSession.shared` and keep your entire networking stack as pure Swift `struct`s, unless you need custom fallback logic or dynamic pin rotation.
 
 </details>
