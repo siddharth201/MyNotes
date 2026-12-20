@@ -638,4 +638,7 @@ For your `FetchUsersUseCase`, keeping it as a `struct` is the cleanest, most idi
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
