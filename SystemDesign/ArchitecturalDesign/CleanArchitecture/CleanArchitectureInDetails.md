@@ -85,5 +85,428 @@ url: https://api.github.com/users
 
 </b></summary>
 
+Notice a key detail in your JSON response: the `id` values jump from `7` to `17`, and `38` to `45`. Because deleted accounts leave gaps in IDs, GitHub's `/users` endpoint does **not** use `page=1, 2, 3`. It uses **cursor-based pagination** with `since` and `per_page`:
 
+```text
+Page 1: https://api.github.com/users?since=0&per_page=30
+Page 2: https://api.github.com/users?since=47&per_page=30   // 47 = last user's id from Page 1
+
+```
+
+---
+
+## Architecture Blueprint for This App
+
+Every file belongs to one of three layers plus a **Composition Root** that wires them together:
+
+```text
+├── Domain/                     <-- Pure Swift (no SwiftUI, no URLSession, no JSON)
+│   ├── Entities/GitHubUser.swift
+│   ├── Repositories/UserRepositoryProtocol.swift
+│   └── UseCases/FetchUsersUseCase.swift
+├── Data/                       <-- Imports Domain; owns JSON, URLSession, Mapping
+│   ├── DTOs/GitHubUserDTO.swift
+│   ├── Network/GitHubAPIService.swift
+│   └── Repositories/UserRepositoryImpl.swift
+├── Presentation/               <-- Imports Domain; owns SwiftUI & UI State
+│   ├── ViewModels/UsersViewModel.swift
+│   └── Views/UsersListView.swift
+└── App/                        <-- Composition Root (knows all 3 layers)
+    └── GitHubUsersApp.swift
+
+```
+
+---
+
+## 1. Domain Layer (The Center)
+
+The Domain layer only cares about **what your app does**, not where data comes from or how it is drawn.
+
+* **Entity (`GitHubUser`):** Notice your JSON has 19 fields (`gists_url`, `gravatar_id`, `node_id`, etc.), but our UI only needs 4. The Entity strips away API noise and stays `Sendable` so it can safely cross concurrency boundaries.
+* **Repository Protocol:** Defines the contract the Domain needs.
+* **Use Case:** Encapsulates a single user action (`FetchUsersUseCase`). Even if it looks thin right now, it is where business rules (e.g., filtering out bots, enforcing minimum page size, or combining cache + remote) live without polluting the ViewModel.
+
+```swift
+import Foundation
+
+// MARK: - Entity
+struct GitHubUser: Identifiable, Equatable, Sendable {
+    let id: Int
+    let username: String
+    let avatarURL: URL?
+    let profileURL: URL?
+    let isAdmin: Bool
+}
+
+// MARK: - Repository Protocol (Boundary to Data Layer)
+protocol UserRepositoryProtocol: Sendable {
+    func fetchUsers(since lastUserID: Int, perPage: Int) async throws -> [GitHubUser]
+}
+
+// MARK: - Use Case
+protocol FetchUsersUseCaseProtocol: Sendable {
+    func execute(since lastUserID: Int, perPage: Int) async throws -> [GitHubUser]
+}
+
+struct FetchUsersUseCase: FetchUsersUseCaseProtocol {
+    private let repository: UserRepositoryProtocol
+
+    init(repository: UserRepositoryProtocol) {
+        self.repository = repository
+    }
+
+    func execute(since lastUserID: Int, perPage: Int = 30) async throws -> [GitHubUser] {
+        // Business rule example: clamp page size to valid API limits
+        let safePageSize = min(max(perPage, 1), 100)
+        return try await repository.fetchUsers(since: lastUserID, perPage: safePageSize)
+    }
+}
+
+```
+
+**Dependency check:** `Domain` imports only `Foundation`. It has zero knowledge of `Decodable`, `URLSession`, or `SwiftUI`.
+
+---
+
+## 2. Data Layer (Networking, DTOs & Mapping)
+
+The Data layer handles messy real-world details—snake_case JSON keys, HTTP status codes, and query parameters—and translates them into clean Domain entities.
+
+* **Why have both `GitHubUserDTO` and `GitHubUser`?** If GitHub renames `login` to `username` tomorrow, you only update `GitHubUserDTO` and its `toDomain()` mapper. Your Domain and Presentation layers never break.
+* **`UserRepositoryImpl`** conforms to `UserRepositoryProtocol` (Dependency Inversion).
+
+```swift
+import Foundation
+
+// MARK: - DTO (Matches exact API JSON structure)
+struct GitHubUserDTO: Decodable, Sendable {
+    let id: Int
+    let login: String
+    let avatarUrl: String
+    let htmlUrl: String
+    let siteAdmin: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case login
+        case avatarUrl = "avatar_url"
+        case htmlUrl = "html_url"
+        case siteAdmin = "site_admin"
+    }
+
+    // Mapper: Data -> Domain
+    func toDomain() -> GitHubUser {
+        GitHubUser(
+            id: id,
+            username: login,
+            avatarURL: URL(string: avatarUrl),
+            profileURL: URL(string: htmlUrl),
+            isAdmin: siteAdmin
+        )
+    }
+}
+
+// MARK: - Network Error
+enum NetworkError: LocalizedError, Sendable {
+    case invalidURL
+    case invalidResponse(statusCode: Int)
+    case decodingFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidURL: return "Failed to construct request URL."
+        case .invalidResponse(let code): return "Server returned status code \(code)."
+        case .decodingFailed: return "Failed to decode user data."
+        }
+    }
+}
+
+// MARK: - API Service (Modern async/await Networking)
+protocol GitHubAPIServiceProtocol: Sendable {
+    func fetchUsers(since lastUserID: Int, perPage: Int) async throws -> [GitHubUserDTO]
+}
+
+struct GitHubAPIService: GitHubAPIServiceProtocol {
+    private let session: URLSession
+
+    init(session: URLSession = .shared) {
+        self.session = session
+    }
+
+    func fetchUsers(since lastUserID: Int, perPage: Int) async throws -> [GitHubUserDTO] {
+        var components = URLComponents(string: "https://api.github.com/users")
+        components?.queryItems = [
+            URLQueryItem(name: "since", value: String(lastUserID)),
+            URLQueryItem(name: "per_page", value: String(perPage))
+        ]
+
+        guard let url = components?.url else {
+            throw NetworkError.invalidURL
+        }
+
+        var request = URLRequest(url: url)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+
+        let (data, response) = try await session.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw NetworkError.invalidResponse(statusCode: -1)
+        }
+        guard (200...299).contains(httpResponse.statusCode) else {
+            throw NetworkError.invalidResponse(statusCode: httpResponse.statusCode)
+        }
+
+        do {
+            return try JSONDecoder().decode([GitHubUserDTO].self, from: data)
+        } catch {
+            throw NetworkError.decodingFailed
+        }
+    }
+}
+
+// MARK: - Repository Implementation (Fulfills Domain Contract)
+struct UserRepositoryImpl: UserRepositoryProtocol {
+    private let apiService: GitHubAPIServiceProtocol
+
+    init(apiService: GitHubAPIServiceProtocol) {
+        self.apiService = apiService
+    }
+
+    func fetchUsers(since lastUserID: Int, perPage: Int) async throws -> [GitHubUser] {
+        let dtos = try await apiService.fetchUsers(since: lastUserID, perPage: perPage)
+        return dtos.map { $0.toDomain() }
+    }
+}
+
+```
+
+**Dependency check:** `Data` references `Domain` (`UserRepositoryProtocol`, `GitHubUser`), never `Presentation`.
+
+---
+
+## 3. Presentation Layer (ViewModel & SwiftUI View)
+
+The Presentation layer turns Domain entities into UI state and handles user interactions like scrolling and pull-to-refresh.
+
+* **`@MainActor` on `UsersViewModel`:** Guarantees all UI state mutations (`users`, `isLoading`, `errorMessage`) happen safely on the main thread, while the `await fetchUsersUseCase.execute(...)` call suspends and runs networking off the main thread.
+* **Pagination Guard:** `isFetching` prevents firing 5 duplicate network requests if the user scrolls rapidly near the bottom.
+
+```swift
+import SwiftUI
+import Observation
+
+// MARK: - ViewModel
+@Observable
+@MainActor
+final class UsersViewModel {
+    private(set) var users: [GitHubUser] = []
+    private(set) var isLoadingInitial = false
+    private(set) var isLoadingMore = false
+    private(set) var errorMessage: String?
+    private(set) var hasMorePages = true
+
+    private let fetchUsersUseCase: FetchUsersUseCaseProtocol
+    private let pageSize = 30
+
+    init(fetchUsersUseCase: FetchUsersUseCaseProtocol) {
+        self.fetchUsersUseCase = fetchUsersUseCase
+    }
+
+    func loadInitialUsers() async {
+        guard !isLoadingInitial else { return }
+        isLoadingInitial = true
+        errorMessage = nil
+        hasMorePages = true
+
+        do {
+            let fetched = try await fetchUsersUseCase.execute(since: 0, perPage: pageSize)
+            users = fetched
+            hasMorePages = fetched.count == pageSize
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+
+        isLoadingInitial = false
+    }
+
+    func loadMoreIfNeeded(currentUser user: GitHubUser) async {
+        // Trigger pagination when user reaches the last 5 items
+        guard let index = users.firstIndex(where: { $0.id == user.id }),
+              index >= users.count - 5 else { return }
+
+        guard !isLoadingInitial, !isLoadingMore, hasMorePages,
+              let lastID = users.last?.id else { return }
+
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+
+        do {
+            let nextBatch = try await fetchUsersUseCase.execute(since: lastID, perPage: pageSize)
+            if nextBatch.isEmpty {
+                hasMorePages = false
+            } else {
+                users.append(contentsOf: nextBatch)
+                hasMorePages = nextBatch.count == pageSize
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
+```
+
+```swift
+import SwiftUI
+
+// MARK: - View
+struct UsersListView: View {
+    @State private var viewModel: UsersViewModel
+
+    init(viewModel: UsersViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if viewModel.isLoadingInitial && viewModel.users.isEmpty {
+                    ProgressView("Loading GitHub Users...")
+                } else if let error = viewModel.errorMessage, viewModel.users.isEmpty {
+                    ContentUnavailableView {
+                        Label("Failed to Load", systemImage: "wifi.exclamationmark")
+                    } description: {
+                        Text(error)
+                    } actions: {
+                        Button("Retry") {
+                            Task { await viewModel.loadInitialUsers() }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                } else {
+                    userList
+                }
+            }
+            .navigationTitle("GitHub Users")
+        }
+        .task {
+            if viewModel.users.isEmpty {
+                await viewModel.loadInitialUsers()
+            }
+        }
+    }
+
+    private var userList: some View {
+        List {
+            ForEach(viewModel.users) { user in
+                UserRowView(user: user)
+                    .onAppear {
+                        Task {
+                            await viewModel.loadMoreIfNeeded(currentUser: user)
+                        }
+                    }
+            }
+
+            if viewModel.isLoadingMore {
+                HStack {
+                    Spacer()
+                    ProgressView()
+                    Spacer()
+                }
+                .listRowSeparator(.hidden)
+            }
+        }
+        .refreshable {
+            await viewModel.loadInitialUsers()
+        }
+    }
+}
+
+private struct UserRowView: View {
+    let user: GitHubUser
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: user.avatarURL) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                Color.gray.opacity(0.2)
+            }
+            .frame(width: 48, height: 48)
+            .clipShape(Circle())
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(user.username)
+                    .font(.headline)
+                Text("ID: #\(user.id)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+```
+
+**Dependency check:** `Presentation` only imports `Domain` (`FetchUsersUseCaseProtocol`, `GitHubUser`). It has no idea `GitHubAPIService`, `GitHubUserDTO`, or `URLSession` exist.
+
+---
+
+## 4. Composition Root (Wiring Everything Together)
+
+This is the **only** place in the entire app that instantiates concrete types from all three layers and plugs them together.
+
+```swift
+import SwiftUI
+
+@main
+struct GitHubUsersApp: App {
+    var body: some Scene {
+        WindowGroup {
+            makeUsersListView()
+        }
+    }
+
+    @MainActor
+    private func makeUsersListView() -> UsersListView {
+        // 1. Data Layer
+        let apiService = GitHubAPIService(session: .shared)
+        let repository = UserRepositoryImpl(apiService: apiService)
+
+        // 2. Domain Layer (inject concrete Data repo behind Domain protocol)
+        let fetchUsersUseCase = FetchUsersUseCase(repository: repository)
+
+        // 3. Presentation Layer (inject Use Case behind Domain protocol)
+        let viewModel = UsersViewModel(fetchUsersUseCase: fetchUsersUseCase)
+        return UsersListView(viewModel: viewModel)
+    }
+}
+
+```
+
+---
+
+## Tracing One Pagination Scroll End-to-End
+
+To lock in how references and data flow work together, trace what happens when the user scrolls near `jnewland` (`id: 47`):
+
+1. **View → ViewModel:** `UserRowView`'s `.onAppear` calls `viewModel.loadMoreIfNeeded(currentUser: user)`.
+2. **ViewModel → UseCase:** `UsersViewModel` checks that `index >= users.count - 5` and `!isLoadingMore`, grabs `lastID = 47`, and calls `fetchUsersUseCase.execute(since: 47, perPage: 30)`.
+3. **UseCase → Repository Protocol:** `FetchUsersUseCase` clamps `perPage` and calls `repository.fetchUsers(since: 47, perPage: 30)`. At compile time, it only knows about `UserRepositoryProtocol`.
+4. **Repository Impl → API Service:** At runtime, `UserRepositoryImpl` receives the call and asks `GitHubAPIService` to fetch `[https://api.github.com/users?since=47&per_page=30](https://api.github.com/users?since=47&per_page=30)`.
+5. **DTO → Entity Mapping:** `GitHubAPIService` decodes the raw JSON into `[GitHubUserDTO]`. `UserRepositoryImpl` maps them via `.toDomain()` into `[GitHubUser]` so raw JSON models never leak upward.
+6. **Return to UI:** `[GitHubUser]` flows back up `Repository` → `UseCase` → `ViewModel`. Because `UsersViewModel` is `@MainActor`, `users.append(contentsOf: nextBatch)` safely updates the SwiftUI `List`.
+
+### Why This Pays Off Immediately
+
+* **Unit Testing:** You can test `UsersViewModel` pagination logic in milliseconds by passing a `MockFetchUsersUseCase`—zero network calls needed.
+* **SwiftUI Previews:** You can pass a mock Use Case returning 3 hardcoded `GitHubUser` structs right into `#Preview`.
+* **Offline/Caching Later:** If you later add SwiftData caching, you only touch `UserRepositoryImpl` (Data Layer). Your `UseCase`, `ViewModel`, and `View` do not change a single line.
+
+Would you like to add a unit test example for `UsersViewModel` pagination or see how a `MockFetchUsersUseCase` plugs into SwiftUI `#Preview`?
 </details>
+
+---
+
+
