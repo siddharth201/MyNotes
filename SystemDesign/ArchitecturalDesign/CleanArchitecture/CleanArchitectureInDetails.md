@@ -72,6 +72,18 @@ Here is how a single button tap ("Load Profile") travels through those reference
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>I am sharing a URL and its JSON response I want to create a demo app where I will use this url to hit api using modern concurrency and networking , and show the list 
+
+Explain Properly How Clean Architecture is being used so that it can be clear for once an all
+
+
+- Clean Architecture
+- Pagination
+
+
+url: https://api.github.com/users
+
+</b></summary>
+
 
 </details>
