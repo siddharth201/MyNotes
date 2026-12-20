@@ -68,3 +68,7 @@ Here is how a single button tap ("Load Profile") travels through those reference
 7. **UI Update:** The `ViewModel` formats the `User` Entity into UI-ready state (e.g., formatting dates or currency strings) and updates the `View`.
 
 </details>
+
+---
+
+
