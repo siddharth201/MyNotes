@@ -6,6 +6,8 @@ Can you help me understand who keeps whoose object/reference and how they are co
 
 In Clean Architecture, all references follow one strict law—the **Dependency Rule**: both the **Presentation** and **Data** layers point **inward** toward the **Domain** layer. The Domain layer sits in the center and holds **zero** references to Presentation or Data.
 
+![Image](https://github.com/siddharth201/MyNotes/blob/main/miscellaneous/1.Images/images.png)
+
 Notice the two different arrow directions in the diagram above:
 
 * **Dependency Rule (compile-time references):** Always points inward toward the `Entity` and `Use case`.
