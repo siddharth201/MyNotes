@@ -1261,7 +1261,7 @@ So for **Services, Repositories, and Use Cases**, your rule holds up cleanly: **
 ---
 
 <details>
-<summary><b>let me know the thumbhole where I should use Sendable?</b></summary>
+<summary><b>let me know the thumb rule where I should use Sendable?</b></summary>
 
 **The One-Line Rule of Thumb:**
 
