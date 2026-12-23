@@ -1232,5 +1232,10 @@ In short: **share the instance, not the global access point.**
 
 ---
 
-Can we say Until unless we have not var we should use Struct? 
+<details>
+<summary><b>Can we say Until unless we have not var we should use Struct?</b></summary>
+
+
+</details>
+ 
 
