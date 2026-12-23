@@ -1073,6 +1073,7 @@ If the service needs to act as a delegate for Apple frameworks—such as `URLSes
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Is it not safe to make Service always Reference Type to avoid accidental issues?</b></summary>
+
 
 </details>
