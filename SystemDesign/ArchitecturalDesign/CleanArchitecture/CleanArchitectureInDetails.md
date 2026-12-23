@@ -1261,7 +1261,8 @@ So for **Services, Repositories, and Use Cases**, your rule holds up cleanly: **
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>let me know the thumbhole where I should use Sendable?</b></summary>
+
 
 </details>
  
