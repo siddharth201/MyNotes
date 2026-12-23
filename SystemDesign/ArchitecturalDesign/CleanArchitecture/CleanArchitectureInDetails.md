@@ -1010,6 +1010,66 @@ Your `GitHubAPIService` only holds an immutable pointer (`let session: URLSessio
 <details>
 <summary><b>Let suppose In some situation our Service should be Class type but accidentally we made it structure, than what issue we can face?</b></summary>
 
+If a service actually needs reference semantics (or lifecycle cleanup) and you accidentally make it a `struct`, you will run into a mix of **silent runtime bugs** and **immediate compiler errors**.
 
+Here are the 4 concrete issues you will face:
+
+### 1. Split State (The Silent Runtime Bug)
+
+Because a `struct` is copied every time it is passed around, injecting the same service into two different repositories or ViewModels gives them **two separate copies** of its state.
+
+```swift
+struct AuthService {
+    var accessToken: String?
+}
+
+let authService = AuthService(accessToken: nil)
+let userRepo = UserRepository(auth: authService)     // Copy #1
+let profileRepo = ProfileRepository(auth: authService) // Copy #2
+
+// Even if userRepo refreshes and updates its token:
+// Copy #1 has "new_token", Copy #2 STILL has nil!
+
+```
+
+In production, this causes bizarre bugs like one screen thinking the user is logged in while another screen keeps getting `401 Unauthorized`, or an in-memory cache that never hits.
+
+---
+
+### 2. The `mutating` & Closure Wall (Compiler Errors)
+
+To change any `var` property inside a `struct`, the method must be marked `mutating`. That immediately breaks standard Clean Architecture wiring:
+
+* **Blocked by `let` injection:** In your Repository, you hold `private let apiService: AuthServiceProtocol`. You cannot call a `mutating` method on a `let` property.
+* **Blocked by async/closures:** You cannot capture `mutating self` inside an escaping closure or `Task { ... }`—the compiler throws: `Escaping closure captures 'mutating' self parameter`.
+
+---
+
+### 3. Resource & Memory Leaks (No `deinit`)
+
+A `struct` has **no `deinit`**. If your service owns a resource that requires explicit teardown, you have no automatic way to clean it up when the service goes out of scope:
+
+* A custom `URLSession` with a delegate needs `session.invalidateAndCancel()` (otherwise the session retains its delegate forever and leaks).
+* A WebSocket, gRPC stream, or Combine `AnyCancellable` subscription needs to be closed/cancelled on teardown.
+
+---
+
+### 4. Cannot Conform to Apple's Delegate Protocols (Compiler Error)
+
+If the service needs to act as a delegate for Apple frameworks—such as `URLSessionDelegate` (SSL pinning), `CLLocationManagerDelegate`, or `CBCentralManagerDelegate`—it must inherit from `NSObject`. A `struct` cannot inherit from any class, so the compiler will immediately reject it.
+
+---
+
+### Quick Rule of Thumb
+
+| Symptom You Hit | Fix |
+| --- | --- |
+| Need shared mutable state (`accessToken`, cache, request deduplication) | Switch `struct` → **`actor`** (thread-safe reference type) |
+| Need `deinit` cleanup or `NSObject` delegate conformance | Switch `struct` → **`final class`** |
+| None of the above (just calls `URLSession` and returns data) | Keep it as a **`struct`** |
 
 </details>
+
+---
+
+
