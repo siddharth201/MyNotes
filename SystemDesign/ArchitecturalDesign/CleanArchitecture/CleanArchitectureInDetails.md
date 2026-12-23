@@ -1114,6 +1114,6 @@ You won't break your app by using `final class` for stateless services—just tr
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>SO we can say Actor is best option for API Service instead of Struct and Class?</b></summary>
 
 </details>
