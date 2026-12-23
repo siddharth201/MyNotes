@@ -1257,5 +1257,12 @@ If a service, use case, or repository has **no `var` properties**, `struct` shou
 
 So for **Services, Repositories, and Use Cases**, your rule holds up cleanly: **start with `struct`, and only leave it when you add a `var` (`actor`) or need `deinit` / `NSObject` (`final class`).**
 </details>
+
+---
+
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
  
 
