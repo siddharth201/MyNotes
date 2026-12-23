@@ -1235,7 +1235,27 @@ In short: **share the instance, not the global access point.**
 <details>
 <summary><b>Can we say Until unless we have not var we should use Struct?</b></summary>
 
+**Almost—that is a great 90% rule, with 3 specific exceptions.**
 
+If a service, use case, or repository has **no `var` properties**, `struct` should be your default choice. You only break that rule and use a `final class` (even with zero `var`s) in three situations:
+
+1. **You need `deinit` for cleanup:** Closing a WebSocket, cancelling a Combine subscription, or calling `session.invalidateAndCancel()` on a custom `URLSession` when the object is destroyed.
+2. **You must inherit from `NSObject`:** Conforming to Objective-C delegate protocols like `URLSessionDelegate` (SSL pinning), `CLLocationManagerDelegate`, or `CBCentralManagerDelegate`.
+3. **You need reference identity (`===`) or inheritance:** Subclassing a UIKit class (like `UIViewController`) or checking whether two references point to the exact same object in memory.
+
+---
+
+### The Complete Mental Model
+
+| What you're building | Best Type | Why |
+| --- | --- | --- |
+| **No `var`** (stateless Service, UseCase, Repository) | **`struct`** | Lightweight, automatically `Sendable`, zero retain cycles. |
+| **No `var`**, but needs `deinit` or `NSObject` delegate | **`final class`** | Structs and actors don't support `deinit` (structs) or `NSObject` inheritance. |
+| **Has `var`** (shared mutable state in a Service/Cache) | **`actor`** | Reference type + compile-time data-race protection. |
+| **Has `var`** (UI state in a SwiftUI ViewModel) | **`@MainActor final class`** | Required by `@Observable` / `ObservableObject` and main-thread UI updates. |
+| **Has `var`** (plain data model / Entity) | **`struct`** | Value semantics—mutating a copy shouldn't accidentally mutate another screen's data. |
+
+So for **Services, Repositories, and Use Cases**, your rule holds up cleanly: **start with `struct`, and only leave it when you add a `var` (`actor`) or need `deinit` / `NSObject` (`final class`).**
 </details>
  
 
