@@ -1007,4 +1007,7 @@ Your `GitHubAPIService` only holds an immutable pointer (`let session: URLSessio
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
