@@ -1075,5 +1075,42 @@ If the service needs to act as a delegate for Apple frameworks—such as `URLSes
 <details>
 <summary><b>Is it not safe to make Service always Reference Type to avoid accidental issues?</b></summary>
 
+Yes, making every service a reference type is a common, workable convention in many production iOS teams—**as long as you don't blindly use `final class` for everything.**
 
+Defaulting to `final class` prevents accidental value-copy bugs, but it trades them for **two different accidental issues** in modern Swift:
+
+### 1. Silent Data Races (or Swift 6 Compiler Errors)
+
+If you make a service a `final class` and another developer later adds a mutable property (like `var cachedUsers` or `var accessToken`), it won't split state—**instead, concurrent `Task`s will race to read and write it at the same time.**
+
+* In Swift 5, this causes subtle crashes and corrupted data in production.
+* In Swift 6 strict concurrency, the compiler will reject `Sendable` conformance and force you to convert it to an `actor` anyway.
+
+With a `struct`, the compiler stops you the moment you try to add mutable state to a `let`-injected service, forcing a conscious decision.
+
+### 2. Retain Cycles & Extra `Sendable` Boilerplate
+
+* **Retain cycles:** Any escaping closure or Combine pipeline inside a `class` service can accidentally capture `self` strongly and leak memory. A `struct` cannot form a retain cycle.
+* **`Sendable` rules:** A `struct` with `Sendable` properties is automatically `Sendable`. A `class` must be explicitly `final` and have strictly immutable `let` properties just to satisfy the compiler.
+
+---
+
+### What About Making Every Service an `actor`?
+
+Since an `actor` is a **reference type** *and* **thread-safe**, it avoids both split state and data races. The only trade-off is that every method on an `actor` is isolated—meaning synchronous helper methods suddenly require `await` and calls serialize through the actor's executor. For purely `async` network services, though, that overhead is negligible.
+
+---
+
+### The Practical Rule for Production
+
+| If you want... | Best Choice |
+| --- | --- |
+| **Strictest compile-time safety** *(Modern Swift default)* | `struct` for stateless, `actor` for stateful, `final class` only for `deinit` / `NSObject` delegates. |
+| **One uniform reference-type rule across a team** | `final class` (with **only `let` properties**) for stateless services, and `actor` the moment any `var` is added. |
+
+You won't break your app by using `final class` for stateless services—just treat any `var` inside a `final class` service as a red flag to switch it to an `actor`.
 </details>
+
+---
+
+
