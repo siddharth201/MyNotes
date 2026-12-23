@@ -1144,4 +1144,9 @@ Think of it this way: **start with `struct`**, upgrade to **`actor`** the moment
 
 ---
 
-Earlier we define ServiceManager as Singleton, should we still follow this?
+<details>
+<summary><b>Earlier we define ServiceManager as Singleton, should we still follow this?</b></summary>
+
+
+</details>
+
