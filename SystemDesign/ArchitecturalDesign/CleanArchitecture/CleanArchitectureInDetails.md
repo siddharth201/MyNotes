@@ -934,6 +934,9 @@ With `NSPinnedDomains`, iOS handles the certificate validation automatically at 
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>in modern Swift, a struct is actually preferred when the service is stateless, an actor when it has mutable state, and a final class only when you specifically need deinit or URLSessionDelegate.
+
+
+How do we know Service is stateless?</b></summary>
 
 </details>
