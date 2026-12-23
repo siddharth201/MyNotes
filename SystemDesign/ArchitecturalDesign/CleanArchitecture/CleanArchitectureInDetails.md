@@ -939,4 +939,72 @@ With `NSPinnedDomains`, iOS handles the certificate validation automatically at 
 
 How do we know Service is stateless?</b></summary>
 
+A service is **stateless** if it has **no mutable stored properties (`var`)** and **remembers nothing** from one method call to the next.
+
+### The 3-Question Litmus Test
+
+Check your service against these three questions:
+
+1. **Are all stored properties `let`?** (No `var` properties that change after `init`.)
+2. **Are calls independent?** Does calling `fetchUsers(since: 0)` behave the same way whether it's the 1st call or the 50th call?
+3. **Does it avoid tracking history or progress?** (No caches, no counters, no stored tokens, no active task dictionaries.)
+
+If the answer is **yes** to all three, the service is **stateless** → make it a **`struct`**.
+
+---
+
+### Side-by-Side: Stateless vs. Stateful
+
+#### Stateless (`struct`)
+
+Every call takes inputs, runs the network request, and returns the result. Nothing inside the service ever changes.
+
+```swift
+struct GitHubAPIService: GitHubAPIServiceProtocol {
+    private let session: URLSession      // Immutable dependency
+    private let baseURL: URL             // Immutable configuration
+
+    func fetchUsers(since lastUserID: Int, perPage: Int) async throws -> [GitHubUserDTO] {
+        // Purely uses parameters + immutable properties
+        // Leaves zero trace behind when it finishes
+    }
+}
+
+```
+
+#### Stateful (`actor`)
+
+One method call **mutates** a property that changes how future calls behave.
+
+```swift
+actor AuthAPIService {
+    private let session: URLSession
+    private var accessToken: String?                     // Mutable state!
+    private var refreshTask: Task<String, Error>?        // Mutable state!
+    private var cachedUsers: [Int: [GitHubUserDTO]] = [:] // Mutable state!
+
+    func fetchUsers(since id: Int) async throws -> [GitHubUserDTO] {
+        if let cached = cachedUsers[id] { return cached } // Reads state
+        let users = try await performRequest(since: id)
+        cachedUsers[id] = users                           // Mutates state
+        return users
+    }
+}
+
+```
+
+If two SwiftUI views call `fetchUsers` at the exact same time on a stateful service, they could race to read/write `cachedUsers` or `accessToken`. Making it an **`actor`** serializes access automatically and prevents data races at compile time.
+
+---
+
+### Common Gotcha: "Isn't `URLSession` Stateful?"
+
+Yes—`URLSession` internally manages cookies, connection pools, and HTTP caches. However, `URLSession` is already **thread-safe** and manages its own internal state.
+
+Your `GitHubAPIService` only holds an immutable pointer (`let session: URLSession`) to it and never mutates any of its own properties. From your service's perspective, it has **zero state of its own**, so a `struct` is completely safe and idiomatic.
+
 </details>
+
+---
+
+
