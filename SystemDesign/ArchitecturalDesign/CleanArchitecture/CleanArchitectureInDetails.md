@@ -1141,3 +1141,7 @@ An `actor` exists for one job: **protecting mutable state (`var`) from data race
 
 Think of it this way: **start with `struct`**, upgrade to **`actor`** the moment you add a `var`, and use **`final class`** only when Apple's `NSObject`/delegate APIs or `deinit` force you to.
 </details>
+
+---
+
+Earlier we define ServiceManager as Singleton, should we still follow this?
