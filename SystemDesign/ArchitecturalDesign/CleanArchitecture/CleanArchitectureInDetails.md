@@ -1072,4 +1072,7 @@ If the service needs to act as a delegate for Apple frameworks—such as `URLSes
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
