@@ -930,3 +930,10 @@ On iOS 14+, you don't even need a `URLSessionDelegate` class for standard public
 With `NSPinnedDomains`, iOS handles the certificate validation automatically at the OS level—meaning you can use `URLSession.shared` and keep your entire networking stack as pure Swift `struct`s, unless you need custom fallback logic or dynamic pin rotation.
 
 </details>
+
+---
+
+<details>
+<summary><b>Explanation</b></summary>
+
+</details>
