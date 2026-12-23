@@ -1263,7 +1263,31 @@ So for **Services, Repositories, and Use Cases**, your rule holds up cleanly: **
 <details>
 <summary><b>let me know the thumbhole where I should use Sendable?</b></summary>
 
+**The One-Line Rule of Thumb:**
 
+Add `: Sendable` to anything that **crosses a concurrency boundary**—meaning it travels between `@MainActor` (UI) and a background task (networking, database, heavy computation).
+
+---
+
+### Clean Architecture Cheat Sheet
+
+In a typical SwiftUI + Clean Architecture app, you only need to remember three buckets:
+
+| Bucket | Types in Your App | Add `: Sendable`? |
+| --- | --- | --- |
+| **1. Contracts & Data** | `RepositoryProtocol`, `UseCaseProtocol`, `APIServiceProtocol`, `Entities`, `DTOs`, `Error` enums | **Yes** |
+| **2. Actor-Isolated Types** | `ViewModel` (`@MainActor`), SwiftUI `View`s, `actor` services/caches | **No** *(already implicitly `Sendable`)* |
+| **3. Mutable Classes** | Plain `class` with `var` properties | **Never** *(convert to `actor` instead)* |
+
+---
+
+### The 3-Step Habit for Any New File
+
+1. **Creating a `protocol` with `async` functions?** → Always add `: Sendable` (Swift never auto-synthesizes `Sendable` for protocols).
+2. **Creating a `struct` or `enum` (Entity, DTO, Error, Config)?** → Add `: Sendable` (good habit, and required if it's `public` or in a separate Swift Package).
+3. **Creating a `ViewModel` (`@MainActor`) or `actor`?** → Skip it; Swift already treats them as `Sendable`.
+
+**Bonus rule for interviews:** If you ever feel tempted to write `@unchecked Sendable` on a `class`, stop—only use it when you are manually protecting its `var` properties with a lock (like `OSAllocatedUnfairLock` or `Mutex`). Otherwise, use an `actor`.
 </details>
  
 
