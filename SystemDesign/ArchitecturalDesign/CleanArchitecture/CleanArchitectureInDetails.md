@@ -1113,4 +1113,7 @@ You won't break your app by using `final class` for stateless services—just tr
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
