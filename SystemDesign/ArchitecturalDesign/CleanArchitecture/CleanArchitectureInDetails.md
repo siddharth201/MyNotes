@@ -1230,3 +1230,7 @@ struct GitHubAPIService: GitHubAPIServiceProtocol {
 In short: **share the instance, not the global access point.**
 </details>
 
+---
+
+Can we say Until unless we have not var we should use Struct? 
+
