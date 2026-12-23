@@ -1008,6 +1008,8 @@ Your `GitHubAPIService` only holds an immutable pointer (`let session: URLSessio
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Let suppose In some situation our Service should be Class type but accidentally we made it structure, than what issue we can face?</b></summary>
+
+
 
 </details>
