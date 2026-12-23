@@ -1116,5 +1116,28 @@ You won't break your app by using `final class` for stateless services—just tr
 <details>
 <summary><b>So we can say Actor is best option for API Service instead of Struct and Class?</b></summary>
 
+**Not quite—`actor` is the best choice only when the API Service has mutable state.** For a stateless API Service (like `GitHubAPIService`), a **`struct`** is still better.
 
+### Why `actor` Isn't Automatically Best for Stateless Services
+
+An `actor` exists for one job: **protecting mutable state (`var`) from data races.** If your service has no `var` properties, making it an `actor` gives you no extra safety and introduces two real downsides:
+
+1. **Serialized JSON decoding (performance bottleneck):** An `actor` executes its code one task at a time on a serial executor. While `await session.data(for:)` suspends and lets other network calls start, the **JSON decoding** after the `await` runs *inside* the actor.
+* With a **`struct`**, 5 parallel requests in a `TaskGroup` decode all 5 JSON payloads simultaneously across multiple CPU cores.
+* With an **`actor`**, those 5 JSON payloads queue up and decode one by one on the actor's single executor.
+
+
+2. **Unnecessary executor hops:** Every call into an `actor` has to hop onto the actor's executor (and back out), even when there is no shared mutable state to guard.
+
+---
+
+### The Clear Decision Rule
+
+| Service Type | Best Choice | Why |
+| --- | --- | --- |
+| **Stateless** *(builds request, calls `URLSession`, decodes JSON)* | **`struct`** | Zero overhead, true parallel decoding, automatically `Sendable`, no retain cycles. |
+| **Stateful** *(manages `accessToken`, token refresh deduplication, in-memory cache, rate limits)* | **`actor`** | Reference type + compile-time data-race protection for mutable `var`s. |
+| **Delegate / Teardown** *(conforms to `URLSessionDelegate` for SSL pinning, or needs `deinit`)* | **`final class`** | Required because neither `struct` nor `actor` can inherit from `NSObject`. |
+
+Think of it this way: **start with `struct`**, upgrade to **`actor`** the moment you add a `var`, and use **`final class`** only when Apple's `NSObject`/delegate APIs or `deinit` force you to.
 </details>
