@@ -1147,6 +1147,86 @@ Think of it this way: **start with `struct`**, upgrade to **`actor`** the moment
 <details>
 <summary><b>Earlier we define ServiceManager as Singleton, should we still follow this?</b></summary>
 
+**No—avoid the classic Singleton pattern (`ServiceManager.shared`) in Clean Architecture.** Instead, create **one single instance** in your Composition Root and pass it down through **Dependency Injection**.
 
+The key distinction is between a **Singleton** (a global `static let shared` with a `private init()`) and a **single shared instance** (one object created at app launch and injected where needed).
+
+---
+
+### Why `ServiceManager.shared` Breaks Clean Architecture
+
+* **Kills Unit Testing:** If `UserRepositoryImpl` calls `ServiceManager.shared` directly, you cannot swap in a `MockAPIService` during tests. Your tests either hit the real network or pollute each other through shared global state.
+* **Hides Dependencies:** `UserRepositoryImpl()` looks like it needs nothing to work, when it secretly depends on networking, auth tokens, and `URLSession`.
+* **Violates Dependency Inversion:** Calling a concrete `ServiceManager.shared` couples your code to a specific implementation instead of a protocol (`GitHubAPIServiceProtocol`).
+* **Swift Concurrency Friction:** Global singletons with mutable state (like tokens or caches) trigger Swift 6 concurrency errors unless converted to an `actor` or made strictly immutable.
+
+---
+
+### Old Way (Singleton) vs. Clean Architecture (DI)
+
+#### Old Way: Global Singleton
+
+```swift
+// Hard to test, hidden dependency, tightly coupled
+final class ServiceManager {
+    static let shared = ServiceManager()
+    private init() {}
+    func fetchUsers() async throws -> [GitHubUserDTO] { ... }
+}
+
+struct UserRepositoryImpl: UserRepositoryProtocol {
+    func fetchUsers(since: Int, perPage: Int) async throws -> [GitHubUser] {
+        // Secretly coupled to the concrete Singleton
+        try await ServiceManager.shared.fetchUsers().map { $0.toDomain() }
+    }
+}
+
+```
+
+#### Modern Way: Single Instance via Composition Root
+
+```swift
+// AppDIContainer (lives for the lifetime of the app)
+final class AppDIContainer {
+    // Created ONCE, shared everywhere — but NOT a global Singleton
+    private let apiService: GitHubAPIServiceProtocol
+
+    init() {
+        let pinnedSession = URLSession(configuration: .default)
+        self.apiService = GitHubAPIService(session: pinnedSession)
+    }
+
+    @MainActor
+    func makeUsersListView() -> UsersListView {
+        let repository = UserRepositoryImpl(apiService: apiService)
+        let useCase = FetchUsersUseCase(repository: repository)
+        let viewModel = UsersViewModel(fetchUsersUseCase: useCase)
+        return UsersListView(viewModel: viewModel)
+    }
+}
+
+```
+
+You still get the exact same memory benefit—only **one** `URLSession` and **one** `apiService` exist in the entire app—without losing testability or protocol boundaries.
+
+---
+
+### What About Apple's Singletons (`URLSession.shared`, `UserDefaults.standard`)?
+
+Using Apple's built-in singletons is fine, as long as you **inject them as default parameters** rather than hardcoding them inside method bodies:
+
+```swift
+struct GitHubAPIService: GitHubAPIServiceProtocol {
+    private let session: URLSession
+
+    // Defaults to .shared in production, but lets tests inject a mock URLSession
+    init(session: URLSession = .shared) {
+        self.session = session
+    }
+}
+
+```
+
+In short: **share the instance, not the global access point.**
 </details>
 
