@@ -416,7 +416,12 @@ Let me know which one you'd like to explore next!
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
 
 
 
