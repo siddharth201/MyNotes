@@ -276,7 +276,8 @@ Let me know which one you'd like to check out next!
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Can we store `Task.detached` also?</b></summary>
+
 
 </details>
 
