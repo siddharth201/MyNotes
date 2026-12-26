@@ -333,6 +333,85 @@ Let me know which one you'd like to explore!
 <details>
 <summary><b>How to handle retain cycles and deinit cleanup when storing Task or Task.detached in a ViewModel</b></summary>
 
+To prevent retain cycles and ensure proper cleanup when storing a Task in a ViewModel, capture [weak self] inside the task closure and cancel the stored task inside deinit.
+
+The Retain Cycle Trap
+
+A Task closure holds a strong reference to self until the task finishes running. If your ViewModel stores that Task in a property, a temporary retain cycle forms:
+• ViewModel → holds a strong reference to loadTask
+• loadTask → holds a strong reference to ViewModel (self)
+If the user closes the screen while a 30-second download or loop is running, deinit will not run until the task finishes—meaning you can't cancel it in deinit.
+
+The Clean Pattern ([weak self] + deinit)
+
+Using [weak self] breaks the strong reference from the task back to the ViewModel. When the user leaves the screen, deinit fires immediately and cancels the task:
+swift
+@MainActor
+final class UserViewModel: ObservableObject {
+    @Published var userName: String = ""
+    
+    // 1. Store the Task in a property
+    private var fetchTask: Task<Void, Never>?
+
+    func loadUser() {
+        // Cancel any previous task before starting a new one
+        fetchTask?.cancel()
+
+        // 2. Capture [weak self] so the Task doesn't keep the ViewModel alive
+        fetchTask = Task { [weak self] in
+            // Optional: Check if self still exists before starting heavy work
+            guard let self else { return }
+
+            do {
+                let name = try await self.fetchFromAPI()
+                
+                // 3. Re-check cancellation or weak self after the suspension point
+                guard !Task.isCancelled else { return }
+                self.userName = name
+            } catch {
+                // Handle errors (ignore CancellationError if desired)
+                if !(error is CancellationError) {
+                    print("Error: \(error)")
+                }
+            }
+        }
+    }
+
+    // 4. deinit runs immediately when the ViewModel is dismissed
+    deinit {
+        fetchTask?.cancel()
+    }
+}
+Use code with caution.
+
+Two Subtle Rules to Watch Out For
+
+• Avoid guard let self at the very top of a long task:
+If you write guard let self else { return } on line 1, self becomes a strong local variable for the entire duration of the closure. Until the closure hits its closing brace }, self stays alive and deinit is delayed. Instead, access self?. optionally or only unwrap self right when updating properties:swift
+fetchTask = Task { [weak self] in
+    // Doesn't hold a strong reference to `self` while waiting!
+    let data = try? await self?.networkService.fetch()
+
+    // Only grabs `self` briefly to update UI state
+    self?.userName = data?.name ?? ""
+}
+Use code with caution.
+• @MainActor and deinit in Swift:
+If your ViewModel is marked @MainActor, accessing a non-Sendable property inside deinit can trigger a Swift 6 concurrency warning because deinit is non-isolated by default. Calling fetchTask?.cancel() is completely safe in deinit because Task conforms to Sendable and .cancel() is thread-safe.
+
+Summary Checklist
+
+
+Step    Action    Why It Matters
+1. Capture [weak self]    Task { [weak self] in ... }    Prevents the Task from keeping the ViewModel alive after the view closes.
+2. Keep self weak across await    Use self?. instead of early guard let self    Allows deinit to fire during a slow await instead of waiting for it to finish.
+3. Cancel in deinit    deinit { task?.cancel() }    Immediately stops network calls or background work when the ViewModel is destroyed.
+
+Summary ChecklistExport to Sheets
+Would you like to see:
+How cooperative cancellation (Task.isCancelled vs Task.checkCancellation()) stops custom loops inside that cancelled taskHow to avoid storing tasks manually in a ViewModel by letting SwiftUI's .task modifier manage the lifecycle instead
+Let me know which one you'd like to explore next!
+
 </details>
 
 ---
