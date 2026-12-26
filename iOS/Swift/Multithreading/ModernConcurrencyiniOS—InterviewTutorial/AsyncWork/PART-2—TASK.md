@@ -417,7 +417,7 @@ Let me know which one you'd like to explore next!
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>How to avoid storing tasks manually in a ViewModel by letting SwiftUI's .task modifier manage the lifecycle instead</b></summary>
 
 </details>
 
