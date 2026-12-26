@@ -278,6 +278,53 @@ Let me know which one you'd like to check out next!
 <details>
 <summary><b>Can we store `Task.detached` also?</b></summary>
 
+Yes, you can store Task.detached in a variable or property in the exact same way you store a regular Task.
+Both Task { ... } and Task.detached { ... } return the exact same Task<Success, Failure> type, which means you can save it, await its .value, read its .result, or call .cancel() on it later.
+
+How Storing Task.detached Works
+
+swift
+class ImageProcessor {
+    // 1. Declare a property to hold the detached task
+    private var processingTask: Task<UIImage, Error>?
+
+    func startProcessing(image: UIImage) {
+        // Optional: Cancel any previous task before starting a new one
+        processingTask?.cancel()
+
+        // 2. Store the detached task in the property
+        processingTask = Task.detached(priority: .userInitiated) {
+            // Check cancellation during heavy work
+            try Task.checkCancellation()
+            return try self.applyHeavyFilter(to: image)
+        }
+    }
+
+    func getProcessedImage() async throws -> UIImage? {
+        // 3. Await its value later just like a regular Task
+        return try await processingTask?.value
+    }
+
+    func cancelProcessing() {
+        // 4. Cancel it manually when no longer needed
+        processingTask?.cancel()
+        processingTask = nil
+    }
+}
+Use code with caution.
+
+Two Important Things to Watch Out For
+
+• You must cancel it manually: Because Task.detached has no parent, it will never cancel automatically—even if the class that created it is destroyed (deinit), unless you explicitly call .cancel() inside deinit.
+• Watch out for retain cycles ([weak self]): If you store Task.detached as a property on self and reference self strongly inside the closure, self holds the task while the task holds self until the work finishes. Use [weak self] if the work might run for a long time and you want deinit to fire immediately when the object is dismissed:swift
+processingTask = Task.detached { [weak self] in
+    guard let self else { return }
+    // ...
+}
+Use code with caution.
+Would you like to see:
+How to handle retain cycles and deinit cleanup when storing Task or Task.detached in a ViewModelHow cooperative cancellation (Task.isCancelled vs Task.checkCancellation()) stops heavy loops inside a detached task
+Let me know which one you'd like to explore!
 
 </details>
 
