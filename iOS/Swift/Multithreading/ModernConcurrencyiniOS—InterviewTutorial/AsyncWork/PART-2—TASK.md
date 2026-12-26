@@ -7,7 +7,8 @@
 
 **A Task in Swift is a wrapper that lets you run async (background/waiting) code inside regular, synchronous code.**  
 
-Think of your normal Swift code as a single-lane road. Cars move one after another, and if one stops (like waiting for an internet download), everything behind it freezes.
+Think of your normal Swift code as a single-lane road. Cars move one after another, and if one stops (like waiting for an internet download), everything behind it freezes.  
+
 When you create a Task, you are building a side lane for a specific job. The main road keeps moving without freezing while the side lane handles the slow work.  
 
 
