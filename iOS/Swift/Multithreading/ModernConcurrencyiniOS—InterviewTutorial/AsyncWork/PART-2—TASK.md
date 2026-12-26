@@ -419,6 +419,125 @@ Let me know which one you'd like to explore next!
 <details>
 <summary><b>How to avoid storing tasks manually in a ViewModel by letting SwiftUI's .task modifier manage the lifecycle instead</b></summary>
 
+Make your ViewModel methods plain async functions instead of creating Task { ... } inside them, and call those methods directly from SwiftUI's .task modifier.
+By moving the Task creation out of the ViewModel and into the View's .task modifier, SwiftUI owns the task's lifecycle. You eliminate stored Task properties, [weak self] boilerplate, and deinit cancellation code completely.
+
+Before vs. After
+
+
+❌ Before: ViewModel Manages the Task Manually
+
+swift
+@MainActor
+final class ProfileViewModel: ObservableObject {
+    @Published var username = ""
+    private var loadTask: Task<Void, Never>? // Extra state to manage
+
+    func loadProfile() {
+        loadTask?.cancel()
+        loadTask = Task { [weak self] in // Boilerplate [weak self]
+            let name = try? await self?.fetchUser()
+            self?.username = name ?? "Error"
+        }
+    }
+
+    deinit {
+        loadTask?.cancel() // Manual cleanup
+    }
+}
+Use code with caution.
+
+✅ After: ViewModel Exposes Plain async Functions
+
+swift
+@MainActor
+final class ProfileViewModel: ObservableObject {
+    @Published var username = "Loading..."
+
+    // 1. Just a normal async method—no Task, no [weak self], no deinit!
+    func loadProfile() async {
+        do {
+            username = try await fetchUser()
+        } catch is CancellationError {
+            // View disappeared—do nothing
+        } catch {
+            username = "Failed to load"
+        }
+    }
+}
+
+struct ProfileView: View {
+    @StateObject private var viewModel = ProfileViewModel()
+
+    var body: some View {
+        Text(viewModel.username)
+            // 2. SwiftUI creates the Task on appear and cancels it on disappear!
+            .task {
+                await viewModel.loadProfile()
+            }
+    }
+}
+Use code with caution.
+
+Handling User Actions (Button Taps & Search) Without Stored Tasks
+
+You can also avoid storing tasks for user-triggered actions using .task(id:):
+swift
+@MainActor
+final class SearchViewModel: ObservableObject {
+    @Published var query = ""
+    @Published var results: [String] = []
+    @Published var refreshTrigger = UUID() // Optional trigger for manual button taps
+
+    func search() async {
+        guard !query.isEmpty else {
+            results = []
+            return
+        }
+        // Debounce: if user keeps typing, SwiftUI cancels this sleep automatically
+        try? await Task.sleep(for: .milliseconds(300))
+        results = (try? await apiSearch(query)) ?? []
+    }
+}
+
+struct SearchView: View {
+    @StateObject private var viewModel = SearchViewModel()
+
+    var body: some View {
+        VStack {
+            TextField("Search...", text: $viewModel.query)
+            Button("Refresh") {
+                // Changing the ID automatically cancels any in-flight search and starts a new one
+                viewModel.refreshTrigger = UUID()
+            }
+            List(viewModel.results, id: \.self) { Text($0) }
+        }
+        // Automatically cancels and restarts whenever `query` changes
+        .task(id: viewModel.query) {
+            await viewModel.search()
+        }
+        // Automatically cancels and restarts when Refresh is tapped
+        .task(id: viewModel.refreshTrigger) {
+            await viewModel.search()
+        }
+    }
+}
+Use code with caution.
+
+Why This Pattern Is Cleaner
+
+
+Aspect    Manual Task in ViewModel    .task + async ViewModel Methods
+Cancellation    Must store Task and cancel in deinit    Automatic when the View disappears
+Memory Management    Requires [weak self] to avoid retain cycles    No retain cycles (View owns the task, not ViewModel)
+Unit Testing    Hard to test (fire-and-forget Task finishes unpredictably)    Easy to test (await viewModel.loadProfile() in tests)
+Duplicate Calls    Must manually call task?.cancel() before starting a new one    Automatic via .task(id:)
+
+Why This Pattern Is CleanerExport to Sheets
+Would you like to explore:
+How cooperative cancellation (Task.isCancelled vs Task.checkCancellation()) works inside those async ViewModel methodsWhen you still need to store a manual Task inside a ViewModel (e.g., work that must survive after a view disappears, like saving data or uploading)
+Let me know which one you'd like to check out next!
+
 </details>
 
 ---
