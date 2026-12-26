@@ -72,6 +72,40 @@ Let me know which one would help most!
 
 Explain context - Task provides a context in which asynchronous code can execute and can also be cancelled or awaited for its result.</b></summary>
 
+Task is called a "wrapper" because you literally wrap your async code inside its { ... } closure, and in technical terms, that curly-brace environment is its "context."
+
+1. Why Task is called a "Wrapper"
+
+In Swift, normal (synchronous) functions do not have the ability to pause (await) or resume later. If you try to call an async function directly inside a normal function, Swift gives you a compiler error.
+To make it work, you enclose (wrap) your asynchronous code inside Task { ... }:
+swift
+func normalFunction() {
+    // ❌ Error: 'async' call in a function that does not support concurrency
+    // let data = await fetchData() 
+
+    // ✅ Wrapped inside a Task:
+    Task {
+        let data = await fetchData()
+    }
+}
+Use code with caution.
+Just like wrapping a fragile item in a shipping box so a courier can handle it, you wrap async code in a Task so Swift's concurrency system can schedule, pause, and resume it.
+
+2. What "Context" Means
+
+In programming, context simply means "the surrounding environment and rules where code runs."
+When you put code inside Task { ... }, Swift builds a special environment around it with three superpowers that normal code doesn't have:
+• 1. The ability to pause (await): Inside a Task context, Swift knows how to save your variables, pause execution while waiting for the internet, free up the thread for other work, and pick back up right where it left off.
+• 2. Inherited rules (Actor & Priority): A Task automatically remembers where it was created. If you create a Task on the @MainActor (the UI thread), the context carries that rule inside so you can safely update UI labels after an await.
+• 3. Built-in tracking (Cancellation & Results): The context attaches metadata to your running code. Any function running inside that Task can check Task.isCancelled to see if it should stop, and external code can attach to that context via await task.value to wait for the final output.
+
+Quick Summary
+
+• Wrapper: The Task { ... } box you put around async code so synchronous code can launch it.
+• Context: The smart environment inside that box that allows pausing (await), tracks cancellation (isCancelled), and remembers thread rules (@MainActor).
+Would you like to see a quick code example of:
+How context inheritance works with @MainActorHow code inside a Task checks for cancellation (Task.checkCancellation())
+Let me know which one you'd like to dive into!
 
 
 </details>
