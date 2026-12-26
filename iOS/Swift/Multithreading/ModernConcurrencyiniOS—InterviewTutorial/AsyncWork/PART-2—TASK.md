@@ -190,6 +190,87 @@ Let me know what you'd like to check out next!
 <details>
 <summary><b>Task.detached vs regular Task (when to break away from the current context)</b></summary>
 
+SwiftUI's .task modifier automatically creates a Task when a view appears on screen and automatically cancels it the moment the view disappears.
+If you use .onAppear { Task { ... } }, you have to manually store the Task in a @State variable and call .cancel() in .onDisappear. The .task modifier handles that entire lifecycle for you out of the box.
+
+Basic Usage: .task { ... }
+
+Attach .task directly to any SwiftUI view. You don't even need to type Task { ... } inside it because the closure is already an asynchronous context.
+swift
+struct ProfileView: View {
+    @State private var username = "Loading..."
+
+    var body: some View {
+        Text(username)
+            // 1. Starts automatically when Text appears on screen
+            // 2. Cancels automatically if the user navigates away early
+            .task {
+                username = await fetchUserName()
+            }
+    }
+
+    func fetchUserName() async -> String {
+        try? await Task.sleep(for: .seconds(2))
+        return "Alex"
+    }
+}
+Use code with caution.
+
+What Happens When the User Leaves Early?
+
+1. User opens ProfileView → .task starts downloading the profile.
+2. User taps Back after 0.5 seconds → SwiftUI destroys ProfileView and automatically calls .cancel() on that task.
+3. Because URLSession and Task.sleep respect cancellation, the network download immediately stops instead of wasting battery or updating a dead screen.
+
+Restarting Automatically: .task(id: ...)
+
+Sometimes you want the task to re-run whenever a specific value changes (like a search query or a selected user ID). Use .task(id:) for this:
+swift
+struct SearchView: View {
+    @State private var searchText = ""
+    @State private var results: [String] = []
+
+    var body: some View {
+        List(results, id: \.self) { item in
+            Text(item)
+        }
+        .searchable(text: $searchText)
+        // Whenever `searchText` changes:
+        // 1. SwiftUI CANCELS the previous search task.
+        // 2. SwiftUI STARTS a brand-new task for the new text.
+        .task(id: searchText) {
+            guard !searchText.isEmpty else {
+                results = []
+                return
+            }
+            
+            // Built-in debounce! If user keeps typing, Task.sleep cancels automatically
+            try? await Task.sleep(for: .milliseconds(300))
+            results = await searchAPI(query: searchText)
+        }
+    }
+}
+Use code with caution.
+
+.onAppear + Task vs. .task Modifier
+
+
+Feature    .onAppear { Task { ... } }    .task { ... }
+Starts when view appears    Yes    Yes
+Auto-cancels on disappear    No (keeps running in background)    Yes
+Re-runs when a value changes    Requires extra .onChange logic    Built-in with .task(id:)
+Inherits @MainActor    Yes    Yes
+
+.onAppear + Task vs. .task ModifierExport to Sheets
+
+Two Quick Rules to Keep in Mind
+
+• Respect cancellation in custom loops: SwiftUI marks the task as cancelled, which automatically stops Apple APIs (URLSession, Task.sleep). If you write your own heavy while or for loop inside .task, check Task.isCancelled so it stops promptly when the view closes.
+• Errors don't throw out of .task: The .task closure does not accept throwing errors directly—wrap throwing calls in a do-catch block inside .task.
+Would you like to explore:
+How cooperative cancellation works (Task.isCancelled vs Task.checkCancellation()) inside custom loopsHow to combine .task with a @MainActor ViewModel cleanly in SwiftUI
+Let me know which one you'd like to check out next!
+
 </details>
 
 ---
