@@ -67,7 +67,12 @@ Let me know which one would help most!
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
 
 
 
