@@ -331,7 +331,7 @@ Let me know which one you'd like to explore!
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>How to handle retain cycles and deinit cleanup when storing Task or Task.detached in a ViewModel</b></summary>
 
 </details>
 
