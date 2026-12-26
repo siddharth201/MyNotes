@@ -115,6 +115,73 @@ Let me know which one you'd like to dive into!
 <details>
 <summary><b>How context inheritance works with @MainActor</b></summary>
 
+When you create a Task { ... } inside a @MainActor function or view, the task automatically inherits that @MainActor rule—meaning its code runs on the main thread so you can safely update the UI.
+Think of @MainActor as a VIP badge for the main UI thread. When a @MainActor function creates a Task, it passes that VIP badge along to the task.
+
+How It Works Step-by-Step
+
+Here is what happens behind the scenes in a typical SwiftUI View or UIViewController (which are @MainActor by default):
+swift
+@MainActor
+class ProfileViewModel: ObservableObject {
+    @Published var username = "Loading..."
+
+    func loadProfile() {
+        // 1. This function is on @MainActor.
+        // 2. Creating a Task here INHERITS @MainActor!
+        Task {
+            // ✅ Starts on Main Thread
+            
+            // 3. 'await' pauses the Task. The slow network call 
+            // runs on a background thread so the UI doesn't freeze.
+            let fetchedName = await fetchFromServer() 
+            
+            // 4. Automatically jumps BACK to @MainActor (Main Thread)!
+            // Safe to update UI without DispatchQueue.main.async!
+            self.username = fetchedName 
+        }
+    }
+}
+Use code with caution.
+
+Why This Is So Helpful
+
+Before Task and @MainActor, you had to manually write DispatchQueue.main.async { ... } after every network call to avoid crashing the app when updating UI.
+Because Task inherits the actor context, Swift handles the thread hopping for you:
+1. Starts on @MainActor.
+2. Hops to a background thread during await fetchFromServer().
+3. Hops right back to @MainActor once the data arrives.
+
+Breaking the Inheritance: Task.detached
+
+Sometimes you don't want a heavy task to stay attached to @MainActor (for example, processing a massive image or parsing a huge JSON file).
+If you use Task.detached { ... }, it ignores where it was created and runs completely on a background thread without the @MainActor badge:
+swift
+@MainActor
+func processHeavyFile() {
+    Task.detached {
+        // ❌ Does NOT inherit @MainActor (runs on background thread)
+        let result = heavyCalculation()
+        
+        // To update UI from here, you must explicitly hop back:
+        await MainActor.run {
+            self.statusLabel = result
+        }
+    }
+}
+Use code with caution.
+
+Summary Table
+
+
+Creation Type    Inherits @MainActor?    Safe to Update UI Directly?
+Task { ... }    Yes (if created on @MainActor)    Yes
+Task.detached { ... }    No (always starts on background)    No (must use MainActor.run)
+
+Summary TableExport to Sheets
+Would you like to explore:
+How cooperative cancellation works inside a Task (Task.isCancelled vs Task.checkCancellation())What happens when you call a non-isolated async function from a @MainActor task
+Let me know what you'd like to check out next!
 
 </details>
 
