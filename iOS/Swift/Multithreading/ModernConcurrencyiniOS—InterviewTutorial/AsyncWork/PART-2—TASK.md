@@ -113,7 +113,8 @@ Let me know which one you'd like to dive into!
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>How context inheritance works with @MainActor</b></summary>
+
 
 </details>
 
