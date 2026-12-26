@@ -12,7 +12,7 @@ Think of your normal Swift code as a single-lane road. Cars move one after anoth
 When you create a Task, you are building a side lane for a specific job. The main road keeps moving without freezing while the side lane handles the slow work.  
 
 
-The 4 Core Things to Know About Task
+### The 4 Core Things to Know About `Task`
 
 • 1. It is the "Bridge" (sync \(\rightarrow \) async)
 You cannot call an async function directly inside a normal function (like a button tap IBAction or viewDidLoad). Wrapping it in Task { ... } creates the bridge that makes it allowed.
