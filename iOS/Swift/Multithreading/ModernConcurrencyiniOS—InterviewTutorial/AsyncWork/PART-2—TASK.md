@@ -188,7 +188,7 @@ Let me know what you'd like to check out next!
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Task.detached vs regular Task (when to break away from the current context)</b></summary>
 
 </details>
 
