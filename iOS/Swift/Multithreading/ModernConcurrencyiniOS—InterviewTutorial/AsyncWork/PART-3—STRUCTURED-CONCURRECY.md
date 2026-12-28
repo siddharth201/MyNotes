@@ -45,10 +45,6 @@ The children belong to the parent.
 
 ---  
 
-
-
----
-
 <details>
 <summary><b>Q15. What is async let?</b></summary>
 
@@ -112,7 +108,15 @@ Total ≈ 4 sec
 
 </details>
 
----  
+--- 
+
+<details>
+<summary><b>Explain with Example</b></summary>
+
+
+</details>
+
+--- 
 
 <details>
 <summary><b>Q16. Normal await vs async let</b></summary>
