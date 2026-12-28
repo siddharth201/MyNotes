@@ -175,11 +175,11 @@ Because fetchUserPosts() started back on Line B at the exact same time as the pr
 
 • **Line F (`print(...)`):**  
 
-Prints the combined result. Total time taken: ~2 seconds (instead of 4 seconds if you had used regular await one after the other).
+Prints the combined result. **Total time taken: ~2 seconds** (instead of 4 seconds if you had used regular await one after the other).
 
 ### Key Takeaway: "Known piece of work"
 
-You use async let when you know at compile time the exact number of tasks you want to run (e.g., 1 profile + 1 list of posts = 2 tasks). If you have a dynamic number of tasks (like downloading an array of 50 images), you would use a TaskGroup instead.
+You use async let when you know at **compile time** the exact number of tasks you want to run (e.g., 1 profile + 1 list of posts = 2 tasks). If you have a dynamic number of tasks (like downloading an array of 50 images), you would use a TaskGroup instead.
 
 
 </details>
