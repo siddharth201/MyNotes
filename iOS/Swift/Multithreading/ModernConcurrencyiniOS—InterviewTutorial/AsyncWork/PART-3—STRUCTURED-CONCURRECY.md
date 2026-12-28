@@ -118,7 +118,7 @@ Total ≈ 4 sec
 
 It is part of Swift's **Structured Concurrency**, meaning any task started with `async let` is automatically tied to the current function's lifecycle (if the parent function fails or cancels, these child tasks automatically cancel too).
 
-Example: Loading a User Profile
+### Example: Loading a User Profile
 
 Imagine you are building a profile screen and need to fetch a user's profile info and their recent posts from a server. Neither depends on the other.
 swift
