@@ -157,23 +157,23 @@ func loadProfileScreen() async {
 
 Instead of pausing here with await, Swift immediately creates a child task in the background to start fetching the profile and moves straight to the next line.  
 
-• Line B (async let posts = fetchUserPosts()):  
+• **Line B (`async let posts = fetchUserPosts()`):**  
 
 Swift immediately creates a second child task to fetch the posts. Both fetchUserProfile() and fetchUserPosts() are now running concurrently (at the same time).  
 
-• Line C (print("Fetching data...")):  
+• **Line C (`print("Fetching data...")`):**  
 
 Because Lines A and B didn't pause execution, this line runs instantly while the two network requests are still working in the background.  
 
-• Line D (let userProfile = await profile):  
+• **Line D (`let userProfile = await profile`):**  
 
 Here, you actually need the data, so you use await. The function pauses here until the first child task finishes and delivers the profile string (takes ~2 seconds).  
 
-• Line E (let userPosts = await posts):   
+• **Line E (`let userPosts = await posts`):**   
  
 Because fetchUserPosts() started back on Line B at the exact same time as the profile fetch, it is likely already done (or almost done) by the time Line D finishes.  
 
-• Line F (print(...)):  
+• **Line F (`print(...)`):**  
 
 Prints the combined result. Total time taken: ~2 seconds (instead of 4 seconds if you had used regular await one after the other).
 
