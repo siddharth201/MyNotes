@@ -274,7 +274,50 @@ func loadProfileSafely() async throws {
 <details>
 <summary><b>Suppose `fetchUserPosts` have error instead of `fetchUserProfile`</b></summary>
 
+If **`fetchUserPosts()` fails instead**, the exact behavior depends on **how you write your `try await` statements**. Even though `profile` succeeds first, Swift will still cancel any unfinished sibling tasks and throw the `posts` error—though the timing changes slightly depending on your code structure.
 
+---
+
+### Scenario A: Awaiting in a Tuple (Recommended)
+
+```swift
+func loadProfileScreen() async throws {
+    async let profile = fetchUserProfile() // Succeeds in 1 second
+    async let posts = fetchUserPosts()     // Fails at 3 seconds
+
+    let (userProfile, userPosts) = try await (profile, posts) // Line C
+}
+```
+
+1. **At 1.0 Second:** `fetchUserProfile()` finishes and holds `"Alex"` ready in memory. `fetchUserPosts()` is still running.
+2. **At 3.0 Seconds:** `fetchUserPosts()` throws `NetworkError.postsFailed`.
+3. **Line C:** Because you combined them into a single tuple `try await (profile, posts)`, Swift evaluates `profile` (gets `"Alex"`), moves to `posts`, immediately catches the thrown error, and **throws `postsFailed`** out of `loadProfileScreen()`.
+
+### Scenario B: Awaiting on Separate Lines
+
+What if you `await` them one by one instead of in a tuple, and `posts` **fails earlier** (e.g., at 1 second) while `profile` **takes longer** (3 seconds)?
+
+```swift
+func loadProfileScreen() async throws {
+    async let profile = fetchUserProfile() // Takes 3 seconds to succeed
+    async let posts = fetchUserPosts()     // Fails at 1 second
+
+    let userProfile = try await profile    // Line C (Waits 3 seconds!)
+    let userPosts = try await posts        // Line D (Never reached)
+}
+```
+
+Here is a crucial Swift concurrency subtlety:
+
+1. **At 1.0 Second:** `fetchUserPosts()` throws an error in the background. However, execution is currently paused at **Line C** waiting for `profile`.
+2. **No Automatic Cancellation Yet:** Swift does **not** cancel `profile` at 1.0 second because you haven't reached `try await posts` yet.
+3. **At 3.0 Seconds:** `fetchUserProfile()` finally finishes and Line C completes.
+4. **Line D:** Swift now checks `posts`, sees the error that happened 2 seconds ago, and **throws `postsFailed`**. (Total time: **3 seconds** instead of 1 second).
+
+### Key Takeaway
+
+* **Order matters when awaiting:** If you `try await` tasks sequentially on separate lines, an error in the second task won't cancel the first task while the first task is still being awaited.
+* **Best Practice:** Put the task **most likely to fail** (or the fastest one) first, or `try await` them together in a tuple `try await (profile, posts)` to keep your code clean.
 </details>
 
 ---
