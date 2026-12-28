@@ -267,7 +267,6 @@ func loadProfileSafely() async throws {
     let userPosts = await posts
 }
 ```
-````[cite: 1, 2]
 </details>
 
 ---
