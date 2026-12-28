@@ -189,7 +189,85 @@ You use async let when you know at **compile time** the exact number of tasks yo
 <details>
 <summary><b>How error handling (try await) works when one of the async let tasks fails?</b></summary>
 
+When one of the `async let` tasks throws an error, **Swift automatically cancels all remaining sibling `async let` tasks, waits for them to finish cleaning up, and then rethrows the error out of the function**.
 
+You do **not** put `try` on the `async let` line itself. Instead, you put `try await` at the point where you read the result.
+
+---
+
+### Example: One Task Fails While Another is Running
+
+Imagine fetching a user's profile fails immediately after 1 second, while fetching their posts takes 3 seconds.
+
+```swift
+enum NetworkError: Error {
+    case profileFailed
+}
+
+// 1. Fails after 1 second
+func fetchUserProfile() async throws -> String {
+    try await Task.sleep(for: .seconds(1))
+    throw NetworkError.profileFailed
+}
+
+// 2. Takes 3 seconds to succeed
+func fetchUserPosts() async throws -> [String] {
+    try await Task.sleep(for: .seconds(3))
+    return ["Post 1", "Post 2"]
+}
+
+// 3. Handling errors with `async let`
+func loadProfileScreen() async throws {
+    async let profile = fetchUserProfile() // Line A (No `try` here!)
+    async let posts = fetchUserPosts()     // Line B (No `try` here!)
+
+    // Both tasks are now running in the background.
+
+    // We wait for both results using `try await`:
+    let (userProfile, userPosts) = try await (profile, posts) // Line C
+
+    print("Loaded \(userProfile) with \(userPosts.count) posts.") // Line D
+}
+```
+
+### Step-by-Step: What Happens Behind the Scenes
+
+1. **Lines A & B (`async let ...`):**
+   Both child tasks start running concurrently. Notice that even though both functions are marked `throws`, you do not write `try` here—any thrown error is held inside the child task until you read it.
+2. **At 1.0 Second (`profile` fails):**
+   `fetchUserProfile()` throws `NetworkError.profileFailed`.
+3. **Line C (`try await (profile, posts)`):**
+   * Swift sees `profile` threw an error.
+   * **Automatic Cancellation:** Because `posts` is an unawaited sibling task in the same scope, Swift immediately sends a **cancellation signal** to `fetchUserPosts()`.
+   * **Cooperative Cleanup:** Inside `fetchUserPosts()`, `Task.sleep` detects the cancellation and immediately throws `CancellationError` instead of waiting the full 3 seconds.
+   * **Rethrow:** Once `posts` finishes cancelling and cleaning up, `loadProfileScreen()` exits early and throws `NetworkError.profileFailed`.
+4. **Line D:**
+   Never executes. **Total time taken: ~1 second** (it does not waste 2 extra seconds waiting for `posts` to finish).
+
+---
+
+### Two Important Rules to Watch Out For
+
+* **Never forget to `await` a throwing `async let`:**
+  If you start `async let posts = fetchUserPosts()` and never `await` it before the function returns, Swift will silently cancel `posts` when exiting the scope and **swallow any error** it might have thrown.
+* **Handling partial failures (e.g., showing the profile even if posts fail):**
+  If you don't want one failure to cancel everything, handle the error *inside* a helper function or closure so the `async let` itself never throws:
+
+```swift
+func loadProfileSafely() async throws {
+    async let profile = fetchUserProfile()
+
+    // Catch the error locally so `posts` returns an empty array on failure
+    async let posts: [String] = {
+        (try? await fetchUserPosts()) ?? []
+    }()
+
+    // Now `posts` won't fail or cancel `profile`
+    let userProfile = try await profile
+    let userPosts = await posts
+}
+```
+````[cite: 1, 2]
 </details>
 
 ---
