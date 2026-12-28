@@ -381,7 +381,11 @@ If you had used unstructured `Task { ... }` instead of `async let`, calling `par
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>`Immediate Cleanup: Inside fetchSlowData, Task.sleep detects the cancellation and immediately stops sleeping (throwing CancellationError) instead of running for the remaining 4.5 seconds.`
+
+Here `Task.sleep` is inbuilt function hence able to detect and cancel but what about UderDefined funtions?</b></summary>
+
+
 
 </details>
 
