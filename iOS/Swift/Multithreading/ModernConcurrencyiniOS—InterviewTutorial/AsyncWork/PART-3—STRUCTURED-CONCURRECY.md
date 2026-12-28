@@ -187,7 +187,8 @@ You use async let when you know at **compile time** the exact number of tasks yo
 --- 
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>How error handling (try await) works when one of the async let tasks fails?</b></summary>
+
 
 </details>
 
