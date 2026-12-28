@@ -113,6 +113,60 @@ Total ≈ 4 sec
 <details>
 <summary><b>Explain with Example</b></summary>
 
+This statement means that async let allows you to start multiple known asynchronous tasks at the exact same time instead of waiting for one to finish before starting the next.
+It is part of Swift's Structured Concurrency, meaning any task started with async let is automatically tied to the current function's lifecycle (if the parent function fails or cancels, these child tasks automatically cancel too).
+
+Example: Loading a User Profile
+
+Imagine you are building a profile screen and need to fetch a user's profile info and their recent posts from a server. Neither depends on the other.
+swift
+// 1. Two independent async functions (each takes 2 seconds)
+func fetchUserProfile() async -> String {
+    try? await Task.sleep(for: .seconds(2))
+    return "Alex"
+}
+
+func fetchUserPosts() async -> [String] {
+    try? await Task.sleep(for: .seconds(2))
+    return ["Post 1", "Post 2"]
+}
+
+// 2. Using `async let` to run them concurrently
+func loadProfileScreen() async {
+    async let profile = fetchUserProfile() // Line A
+    async let posts = fetchUserPosts()     // Line B
+
+    // Do other work here while both fetch in the background...
+    print("Fetching data...")              // Line C
+
+    // Wait for both results to finish
+    let userProfile = await profile        // Line D
+    let userPosts = await posts            // Line E
+
+    print("Loaded \(userProfile) with \(userPosts.count) posts.") // Line F
+}
+Use code with caution.
+
+Line-by-Line Breakdown
+
+• Line A (async let profile = fetchUserProfile()):
+Instead of pausing here with await, Swift immediately creates a child task in the background to start fetching the profile and moves straight to the next line.
+• Line B (async let posts = fetchUserPosts()):
+Swift immediately creates a second child task to fetch the posts. Both fetchUserProfile() and fetchUserPosts() are now running concurrently (at the same time).
+• Line C (print("Fetching data...")):
+Because Lines A and B didn't pause execution, this line runs instantly while the two network requests are still working in the background.
+• Line D (let userProfile = await profile):
+Here, you actually need the data, so you use await. The function pauses here until the first child task finishes and delivers the profile string (takes ~2 seconds).
+• Line E (let userPosts = await posts):
+Because fetchUserPosts() started back on Line B at the exact same time as the profile fetch, it is likely already done (or almost done) by the time Line D finishes.
+• Line F (print(...)):
+Prints the combined result. Total time taken: ~2 seconds (instead of 4 seconds if you had used regular await one after the other).
+
+Key Takeaway: "Known piece of work"
+
+You use async let when you know at compile time the exact number of tasks you want to run (e.g., 1 profile + 1 list of posts = 2 tasks). If you have a dynamic number of tasks (like downloading an array of 50 images), you would use a TaskGroup instead.
+Would you like to see:
+How error handling (try await) works when one of the async let tasks fails?A comparison between async let and TaskGroup for dynamic lists of tasks?
 
 </details>
 
