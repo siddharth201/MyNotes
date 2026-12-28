@@ -272,7 +272,8 @@ func loadProfileSafely() async throws {
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Suppose `fetchUserPosts` have error instead of `fetchUserProfile`</b></summary>
+
 
 </details>
 
