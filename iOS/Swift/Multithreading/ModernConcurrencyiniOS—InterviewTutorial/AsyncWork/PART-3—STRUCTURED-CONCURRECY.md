@@ -123,7 +123,7 @@ It is part of Swift's **Structured Concurrency**, meaning any task started with 
 Imagine you are building a profile screen and need to fetch a user's **profile info** and their recent **posts** from a server. Neither depends on the other.
 
 
-swift 
+```swift 
 // 1. Two independent async functions (each takes 2 seconds)
 func fetchUserProfile() async -> String {
     try? await Task.sleep(for: .seconds(2))
