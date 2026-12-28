@@ -323,7 +323,11 @@ Here is a crucial Swift concurrency subtlety:
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain with small example  
+
+`async let is automatically tied to the current function's lifecycle (if the parent function fails or cancels, these child tasks automatically cancel too)`.</b></summary>
+
+
 
 </details>
 
