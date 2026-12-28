@@ -111,7 +111,7 @@ Total ≈ 4 sec
 --- 
 
 <details>
-<summary><b>Explain with Example</b></summary>
+<summary><b>Q.16 Explain with Example</b></summary>
 
 `async let` **allows you to start multiple known asynchronous tasks at the exact same time instead of waiting for one to finish before starting the next.**
 
@@ -187,7 +187,7 @@ You use async let when you know at **compile time** the exact number of tasks yo
 --- 
 
 <details>
-<summary><b>How error handling (try await) works when one of the async let tasks fails?</b></summary>
+<summary><b>Q.17 How error handling (try await) works when one of the async let tasks fails?</b></summary>
 
 When one of the `async let` tasks throws an error, **Swift automatically cancels all remaining sibling `async let` tasks, waits for them to finish cleaning up, and then rethrows the error out of the function**.
 
@@ -272,7 +272,7 @@ func loadProfileSafely() async throws {
 ---
 
 <details>
-<summary><b>Suppose `fetchUserPosts` have error instead of `fetchUserProfile`</b></summary>
+<summary><b>Q.18 Suppose `fetchUserPosts` have error instead of `fetchUserProfile`</b></summary>
 
 If **`fetchUserPosts()` fails instead**, the exact behavior depends on **how you write your `try await` statements**. Even though `profile` succeeds first, Swift will still cancel any unfinished sibling tasks and throw the `posts` error—though the timing changes slightly depending on your code structure.
 
@@ -323,18 +323,65 @@ Here is a crucial Swift concurrency subtlety:
 ---
 
 <details>
-<summary><b>Explain with small example  
+<summary><b>Q.19 Explain with small example  
 
 `async let is automatically tied to the current function's lifecycle (if the parent function fails or cancels, these child tasks automatically cancel too)`.</b></summary>
 
 
+**When a parent function is cancelled or exits early, Swift automatically cancels every `async let` child task inside it and waits for them to clean up before returning.** This prevents "leaked" background work from wasting battery or network resources after you no longer need the result.
 
+### Example: User Leaves a Screen Early
+
+Imagine a user opens a profile screen (starting `loadProfileScreen()`), which launches two `async let` child tasks. Half a second later, the user taps the "Back" button, cancelling the parent task.
+
+```swift
+func fetchSlowData(name: String) async throws -> String {
+    // Task.sleep automatically throws CancellationError if cancelled
+    try await Task.sleep(for: .seconds(5))
+    return "\(name) finished"
+}
+
+func loadProfileScreen() async throws {
+    // 1. Two child tasks start and are tied to `loadProfileScreen`
+    async let profile = fetchSlowData(name: "Profile")
+    async let posts = fetchSlowData(name: "Posts")
+
+    // 2. Wait for both (will be interrupted if parent cancels)
+    let results = try await (profile, posts)
+    print(results)
+}
+
+// --- Simulating the user opening and leaving the screen ---
+let parentTask = Task {
+    do {
+        try await loadProfileScreen()
+    } catch is CancellationError {
+        print("Parent cancelled -> Child tasks were automatically cancelled too!")
+    }
+}
+
+// User taps "Back" after 0.5 seconds
+try await Task.sleep(for: .milliseconds(500))
+parentTask.cancel()
+```
+
+### What Happens Step by Step
+
+1. **0.0s — Child Tasks Spawn:** `parentTask` calls `loadProfileScreen()`, which launches `profile` and `posts` as child tasks. Both start their 5-second sleep.
+2. **0.5s — Parent Cancels:** Calling `parentTask.cancel()` marks `loadProfileScreen()` as cancelled.
+3. **Automatic Propagation:** Because `profile` and `posts` were created with `async let` inside that function, Swift immediately passes the cancellation down to both child tasks.
+4. **Immediate Cleanup:** Inside `fetchSlowData`, `Task.sleep` detects the cancellation and immediately stops sleeping (throwing `CancellationError`) instead of running for the remaining 4.5 seconds.
+5. **Safe Exit:** `loadProfileScreen()` only finishes exiting **after** both child tasks have completely stopped.
+
+### Why This Matters
+
+If you had used unstructured `Task { ... }` instead of `async let`, calling `parentTask.cancel()` would **not** stop the background work—both 5-second tasks would keep running in the background even though the user already left the screen.
 </details>
 
 ---
 
 <details>
-<summary><b>Q16. Normal await vs async let</b></summary>
+<summary><b>Q20. Normal await vs async let</b></summary>
 
 **Sequential**
 
@@ -380,7 +427,7 @@ Answer:
 ---
 
 <details>
-<summary><b>Q17. What is a TaskGroup?</b></summary>
+<summary><b>Q21. What is a TaskGroup?</b></summary>
 
 [Task Group](https://github.com/siddharth201/MyNotes/blob/main/iOS/Swift/Multithreading/ModernConcurrency/TaskGroup.md)
 
@@ -447,7 +494,7 @@ Task {
 ---  
 
 <details>
-<summary><b>Q18. `async let` vs `TaskGroup`?</b></summary>
+<summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
 
 This is a very likely interview question.  
 
@@ -470,7 +517,7 @@ This is a very likely interview question.
 ---
 
 <details>
-<summary><b>Q19. Does TaskGroup wait for all child tasks?</b></summary>
+<summary><b>Q23. Does TaskGroup wait for all child tasks?</b></summary>
 
 **Yes.**
 
