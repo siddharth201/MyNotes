@@ -381,6 +381,13 @@ If you had used unstructured `Task { ... }` instead of `async let`, calling `par
 ---
 
 <details>
+<summary><b>Explanation</b></summary>
+
+</details>
+
+---
+
+<details>
 <summary><b>Q20. Normal await vs async let</b></summary>
 
 **Sequential**
