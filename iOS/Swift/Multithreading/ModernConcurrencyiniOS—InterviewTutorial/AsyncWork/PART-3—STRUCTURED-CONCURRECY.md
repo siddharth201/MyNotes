@@ -153,7 +153,7 @@ func loadProfileScreen() async {
 
 ### Line-by-Line Breakdown
 
-• Line A (async let profile = fetchUserProfile()):  
+• **Line A (async let profile = fetchUserProfile()):**  
 
 Instead of pausing here with await, Swift immediately creates a child task in the background to start fetching the profile and moves straight to the next line.
 • Line B (async let posts = fetchUserPosts()):  
