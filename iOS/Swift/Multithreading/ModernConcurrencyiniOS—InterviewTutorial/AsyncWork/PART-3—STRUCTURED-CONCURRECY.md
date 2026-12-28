@@ -149,7 +149,7 @@ func loadProfileScreen() async {
 
     print("Loaded \(userProfile) with \(userPosts.count) posts.") // Line F
 }
-Use code with caution.
+```
 
 Line-by-Line Breakdown
 
