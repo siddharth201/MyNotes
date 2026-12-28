@@ -186,7 +186,10 @@ You use async let when you know at **compile time** the exact number of tasks yo
 
 --- 
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
 
 ---
 
