@@ -116,7 +116,7 @@ Total ≈ 4 sec
 `async let` **allows you to start multiple known asynchronous tasks at the exact same time instead of waiting for one to finish before starting the next.**
 
 
-It is part of Swift's Structured Concurrency, meaning any task started with async let is automatically tied to the current function's lifecycle (if the parent function fails or cancels, these child tasks automatically cancel too).
+It is part of Swift's **Structured Concurrency**, meaning any task started with `async let` is automatically tied to the current function's lifecycle (if the parent function fails or cancels, these child tasks automatically cancel too).
 
 Example: Loading a User Profile
 
