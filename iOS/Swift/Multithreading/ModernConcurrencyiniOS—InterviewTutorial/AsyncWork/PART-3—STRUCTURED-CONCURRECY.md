@@ -385,7 +385,83 @@ If you had used unstructured `Task { ... }` instead of `async let`, calling `par
 
 Here `Task.sleep` is inbuilt function hence able to detect and cancel but what about UderDefined funtions?</b></summary>
 
+In Swift, cancellation is **cooperative**, meaning your user-defined functions do **not** stop automatically when cancelled—you must explicitly check for cancellation inside your own code using **`try Task.checkCancellation()`** or **`Task.isCancelled`**.
 
+When a parent task cancels, Swift simply flips a hidden `isCancelled` boolean flag on the child task. Built-in APIs like `Task.sleep` and `URLSession` check this flag internally; in your own functions, you check it yourself at safe stopping points.
+
+---
+
+### Two Ways to Handle Cancellation in User-Defined Functions
+
+#### 1. `try Task.checkCancellation()` (Stop & Throw Immediately)
+
+Use this inside a `throws` function when you want to abort immediately and throw a `CancellationError`.
+
+```swift
+func processLargeList(_ items: [String]) async throws -> [String] {
+    var results: [String] = []
+
+    for item in items {
+        // 1. Explicitly check if parent cancelled this task
+        // If cancelled, this immediately throws `CancellationError` and exits!
+        try Task.checkCancellation()
+
+        // Simulate heavy work
+        results.append(item.uppercased())
+    }
+
+    return results
+}
+```
+
+#### 2. `Task.isCancelled` (Clean Up & Return Partial Data)
+
+Use this inside a **non-throwing** function (or when you need to clean up resources/save partial progress before exiting gracefully).
+
+```swift
+func downloadImages(_ urls: [String]) async -> [String] {
+    var downloaded: [String] = []
+
+    for url in urls {
+        // 2. Check the boolean flag manually
+        if Task.isCancelled {
+            print("Cancelled early! Returning \(downloaded.count) images saved so far.")
+            break // Exit the loop gracefully without throwing an error
+        }
+
+        downloaded.append("Image(\(url))")
+    }
+
+    return downloaded
+}
+```
+
+---
+
+### Putting It Together with `async let`
+
+If you call your user-defined function using `async let` and the parent cancels, your manual check triggers immediately:
+
+```swift
+func loadScreen() async throws {
+    // Runs your custom function as a child task
+    async let processed = processLargeList(["a", "b", "c"])
+
+    // If `loadScreen()` is cancelled, `try Task.checkCancellation()`
+    // inside `processLargeList` will fire on the very next loop iteration.
+    let output = try await processed
+    print(output)
+}
+```
+
+### Summary Comparison
+
+| Method | Function Signature | Behavior on Cancellation | Best Used For |
+| :--- | :--- | :--- | :--- |
+| **`try Task.checkCancellation()`** | `async throws` | Immediately throws `CancellationError` | Aborting work completely when partial results are useless |
+| **`Task.isCancelled`** | `async` (or `async throws`) | Returns `true` / `false` | Cleaning up resources or returning partial results |
+
+*(Note: If your user-defined function calls built-in async functions like `URLSession.shared.data(from:)` or `Task.sleep`, those built-in calls will still check and throw `CancellationError` automatically on your behalf.)*
 
 </details>
 
