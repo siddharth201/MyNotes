@@ -778,4 +778,153 @@ This function uses a **sliding window of active tasks**: it starts up to `maxCon
 </details>
 
 ---
+  
+  
+<details>
+<summary><b>What is `makeIterator()`</b></summary>
+
+`makeIterator()` creates a separate bookmark object (an `Iterator`) that hands you elements from a collection one at a time whenever you call `next()`.
+
+In Swift, every `Sequence` (like `Array`, `Set`, `Dictionary`, or `Range`) has `makeIterator()`. Under the hood, a normal `for item in items` loop calls `items.makeIterator()` and repeatedly calls `next()` until it gets `nil`.
+
+### How It Works Step by Step
+
+```swift
+let itemIDs = ["A", "B", "C"]
+var iterator = itemIDs.makeIterator()
+
+iterator.next() // Optional("A")
+iterator.next() // Optional("B")
+iterator.next() // Optional("C")
+iterator.next() // nil
+```
+
+* **Original array stays untouched.** Calling `next()` only moves the iterator's internal position forward; `itemIDs` itself is never modified or shrunk.
+* **Must be stored in a `var`.** `next()` is a `mutating` method because it updates where the bookmark points, so `let iterator` won't compile.
+* **Returns an optional.** It hands back `Element?`—the next item if one exists, or `nil` once it reaches the end (and keeps returning `nil` on any calls after that).
+
+### Why `fetchPricesInBatches` Uses It
+
+A regular `for id in itemIDs` loop pulls every item back-to-back inside a single loop. In `fetchPricesInBatches`, pulling items is split across **two separate loops**—the initial `for` loop takes the first 4 items, and the later `while let` loop grabs 1 more item each time a task finishes.
+
+Sharing one `iterator` lets both loops pick up right where the other left off, without tracking an `var index = 0` counter or checking `index < itemIDs.count` every time.
+
+</details>
+
+---
+
+<details>
+<summary><b>Walk through partial failure handling where failed items are skipped instead of throwing</b></summary>
+
+**Switch from `withThrowingTaskGroup` to the non-throwing `withTaskGroup`, make the child task return an optional `(String, Int)?.self`, and catch errors inside each `group.addTask` closure returning `nil` on failure.**
+
+With `withThrowingTaskGroup`, a single thrown error cancels sibling tasks and exits the whole batch. Moving `do` / `catch` inside each child task turns a failed item into a normal `nil` value so the rest of the batch keeps running and refilling slots.
+
+### Updated `fetchPricesInBatches` (Skipping Failed Items)
+
+```swift
+func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int = 4) async -> [String: Int] {
+    guard maxConcurrent > 0 else { return [:] }
+
+    return await withTaskGroup(of: (String, Int)?.self) { group in
+        var iterator = itemIDs.makeIterator()
+        var prices: [String: Int] = [:]
+
+        func enqueueNext() {
+            guard let id = iterator.next() else { return }
+            group.addTask {
+                do {
+                    return try await fetchPrice(for: id)
+                } catch {
+                    return nil
+                }
+            }
+        }
+
+        for _ in 0..<maxConcurrent {
+            enqueueNext()
+        }
+
+        while let result = await group.next() {
+            if let (id, price) = result {
+                prices[id] = price
+            }
+            enqueueNext()
+        }
+
+        return prices
+    }
+}
+```
+
+### What Changed and Why
+
+1. **Non-throwing outer function and group.** `fetchPricesInBatches` drops `throws` and uses `withTaskGroup`, because errors are handled per item instead of aborting the batch.
+2. **Optional child result type `(String, Int)?.self`.** Every child task still succeeds from the group's point of view—returning `(id, price)` when `fetchPrice(for:)` works, or `nil` when it throws.
+3. **Local `do` / `catch` inside `group.addTask`.** Catching right where `fetchPrice(for:)` is called isolates the error to that single child task, leaving sibling tasks untouched.
+4. **Watch the double-optional from `group.next()`.** Because the child type is `(String, Int)?`, `group.next()` returns `(String, Int)??`. The `while let result = await group.next()` unwraps the outer optional (stopping only when no tasks remain in `group`), and `if let (id, price) = result` unwraps the inner optional so a `nil` failure skips saving to `prices` while still calling `enqueueNext()` to start the next item.
+
+### One Cancellation Caveat
+
+* **Don't swallow `CancellationError` if the parent task is cancelled.** Using `addTaskUnlessCancelled` inside `enqueueNext()` stops queueing new items after parent cancellation, and checking `if error is CancellationError` (or `Task.isCancelled`) prevents treating a deliberate screen dismissal like an ordinary item failure.
+````[cite: 20, 21]
+</details>
+
+---
+
+<details>
+<summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
+
+This is a very likely interview question.  
+
+| Situation | Use |
+|---|---|
+| Known number of operations | `async let` |
+| Dynamic number | `TaskGroup` |
+| 3 APIs | `async let` |
+| 100 URLs from an array | `TaskGroup` |
+| Fixed independent work | `async let` |
+| Loop creates children | `TaskGroup` |
+
+
+**Memory trick**
+  
+### LET = KNOWN  
+### GROUP = DYNAMIC  
+</details>
+
+---
+
+<details>
+<summary><b>Q23. Does TaskGroup wait for all child tasks?</b></summary>
+
+**Yes.**
+
+Example:
+
+```swift
+await withTaskGroup(of: Int.self) { group in
+
+    group.addTask {
+        try? await Task.sleep(for: .seconds(1))
+        return 1
+    }
+
+    group.addTask {
+        try? await Task.sleep(for: .seconds(3))
+        return 2
+    }
+
+    print("Inside group")
+}
+    
+print("Group finished")
+```
+
+`Group finished` won't be printed until the child tasks are complete.
+
+Apple explicitly documents that a task group waits for all child tasks before the group scope is destroyed.
+
+</details>
+
 
