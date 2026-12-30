@@ -812,7 +812,8 @@ Sharing one `iterator` lets both loops pick up right where the other left off, w
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Walk through partial failure handling where failed items are skipped instead of throwing</b></summary>
+
 
 </details>
 
