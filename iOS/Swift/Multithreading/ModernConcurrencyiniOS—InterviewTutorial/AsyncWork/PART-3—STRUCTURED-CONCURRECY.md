@@ -583,11 +583,98 @@ Task {
 <details>
 <summary><b>Explain `TaskGroup` in modern concurrency in swift and its components in very simple way with examples</b></summary>
 
+A `TaskGroup` in Swift lets you run a dynamic number of async tasks at the same time (like downloading 5 or 50 profile photos at once), wait for them safely, and collect their results in one place.
 
+Think of it like a restaurant manager handing out tickets to several cooks at once. All the cooks prepare their dishes in parallel, and the manager waits until every dish tied to that order is plated before sending the tray out. Because it uses **structured concurrency**, if the parent task gets cancelled (for example, the user closes the screen), Swift automatically cancels every child task still running inside the group.
+
+### The Core Components
+
+* **`withTaskGroup(of:returning:body:)`**: Creates a group whose child tasks cannot throw errors. Use `withThrowingTaskGroup(of:returning:body:)` when child tasks can throw (such as network requests).
+* **`of:` (Child Task Result Type)**: The value type each individual child task returns, such as `UIImage.self` or `String.self`.
+* **`returning:` (Group Result Type)**: The final combined value the whole group returns, such as `[String].self`. Swift can often infer this from your `return` line.
+* **`group` (`TaskGroup` / `ThrowingTaskGroup`)**: The handle passed into your closure that lets you add work, read finished results, or cancel remaining tasks.
+* **`group.addTask { ... }`**: Starts a new child task immediately so it can run alongside the others. Use `group.addTaskUnlessCancelled { ... }` when you want to skip adding new work if the group was already cancelled.
+* **`for await result in group`**: Loops over child task results **in the order they finish**, not the order you added them. Use `for try await` with a throwing group.
+* **`group.next()`**: Pulls just the next finished result instead of looping through all of them (handy when limiting how many tasks run at once).
+* **`group.cancelAll()`**: Cancels every child task currently running inside the group.
+
+### Simple Example: Fetching Prices in Parallel
+
+Suppose you have an array of product IDs whose length you only know at runtime (which is where `TaskGroup` shines over `async let`, since `async let` is for a fixed count known when you write the code):
+
+```swift
+func fetchPrice(for itemID: String) async throws -> (String, Int) {
+    // Pretend this calls a backend API
+    try await Task.sleep(for: .milliseconds(200))
+    return (itemID, itemID.count * 100)
+}
+
+func fetchAllPrices(for itemIDs: [String]) async throws -> [String: Int] {
+    try await withThrowingTaskGroup(of: (String, Int).self) { group in
+        // 1. Kick off one child task per item
+        for id in itemIDs {
+            group.addTask {
+                try await fetchPrice(for: id)
+            }
+        }
+
+        // 2. Collect each result as soon as it finishes
+        var prices: [String: Int] = [:]
+        for try await (id, price) in group {
+            prices[id] = price
+        }
+        return prices
+    }
+}
+```
+
+Returning `(id, price)` together solves a classic gotcha: because fast tasks finish before slow ones, pairing each result with its key keeps everything matched up. If you need an array in the exact original order, sort at the end by index or key.
+
+### Limiting Concurrency (Avoiding Overload)
+
+If `itemIDs` has 500 items, firing 500 requests at once can overwhelm a server. You can cap active tasks (say, 4 at a time) using `group.next()`:
+
+```swift
+func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int) async throws -> [String: Int] {
+    try await withThrowingTaskGroup(of: (String, Int).self) { group in
+        var iterator = itemIDs.makeIterator()
+        var prices: [String: Int] = [:]
+
+        // Start the initial batch
+        for _ in 0..<maxConcurrent {
+            if let id = iterator.next() {
+                group.addTask { try await fetchPrice(for: id) }
+            }
+        }
+
+        // Whenever one finishes, start the next one
+        while let (id, price) = try await group.next() {
+            prices[id] = price
+            if let nextID = iterator.next() {
+                group.addTask { try await fetchPrice(for: nextID) }
+            }
+        }
+        return prices
+    }
+}
+```
+
+### When to Pick `TaskGroup` vs `async let`
+
+| Need | Best tool | Reason |
+| :--- | :--- | :--- |
+| Fixed items (e.g., profile + settings) | `async let` | Shorter syntax and different return types |
+| Dynamic list (e.g., loop over IDs) | `TaskGroup` | Handles any count decided at runtime |
+| One bad item shouldn't fail the batch | `withTaskGroup` | Catch errors inside each `addTask` and return `nil` |
+
+If you want partial results when one request fails inside a loop, use the non-throwing `withTaskGroup(of: String?.self)` and catch errors inside `group.addTask` so one failure doesn't cancel the sibling tasks.
+````[cite: 13, 14, 15]
 
 </details>
 
 ---
+
+
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
