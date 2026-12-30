@@ -709,7 +709,35 @@ That's the big difference from `async let`: with `async let`, the exact number o
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>Explain below example line by line with there role and importance 
+
+```swift
+func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int = 4) async throws -> [String: Int] {
+    try await withThrowingTaskGroup(of: (String, Int).self) { group in
+        var iterator = itemIDs.makeIterator()
+        var prices: [String: Int] = [:]
+
+        // Start the initial batch
+        for _ in 0..<maxConcurrent {
+            if let id = iterator.next() {
+            group.addTask { try await fetchPrice(for: id) }
+            }
+        }
+
+        // Whenever one finishes, start the next one
+        while let (id, price) = try await group.next() {
+            prices[id] = price
+            if let nextID = iterator.next() {
+                group.addTask { try await fetchPrice(for: nextID) }
+            }
+        }
+        return prices
+    }
+}
+```
+</b></summary>
+
+
 
 </details>
 
