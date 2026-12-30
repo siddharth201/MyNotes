@@ -675,7 +675,9 @@ If you want partial results when one request fails inside a loop, use the non-th
 ---
 
 <details>
-<summary><b>Explanation</b></summary>
+<summary><b>`TaskGroup` `lets us run` or `create` dynamic number of async tasks</b></summary>
+
+
 
 </details>
 
