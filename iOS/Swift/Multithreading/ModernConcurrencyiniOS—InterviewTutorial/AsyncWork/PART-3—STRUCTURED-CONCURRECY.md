@@ -814,7 +814,58 @@ Sharing one `iterator` lets both loops pick up right where the other left off, w
 <details>
 <summary><b>Walk through partial failure handling where failed items are skipped instead of throwing</b></summary>
 
+**Switch from `withThrowingTaskGroup` to the non-throwing `withTaskGroup`, make the child task return an optional `(String, Int)?.self`, and catch errors inside each `group.addTask` closure returning `nil` on failure.**
 
+With `withThrowingTaskGroup`, a single thrown error cancels sibling tasks and exits the whole batch. Moving `do` / `catch` inside each child task turns a failed item into a normal `nil` value so the rest of the batch keeps running and refilling slots.
+
+### Updated `fetchPricesInBatches` (Skipping Failed Items)
+
+```swift
+func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int = 4) async -> [String: Int] {
+    guard maxConcurrent > 0 else { return [:] }
+
+    return await withTaskGroup(of: (String, Int)?.self) { group in
+        var iterator = itemIDs.makeIterator()
+        var prices: [String: Int] = [:]
+
+        func enqueueNext() {
+            guard let id = iterator.next() else { return }
+            group.addTask {
+                do {
+                    return try await fetchPrice(for: id)
+                } catch {
+                    return nil
+                }
+            }
+        }
+
+        for _ in 0..<maxConcurrent {
+            enqueueNext()
+        }
+
+        while let result = await group.next() {
+            if let (id, price) = result {
+                prices[id] = price
+            }
+            enqueueNext()
+        }
+
+        return prices
+    }
+}
+```
+
+### What Changed and Why
+
+1. **Non-throwing outer function and group.** `fetchPricesInBatches` drops `throws` and uses `withTaskGroup`, because errors are handled per item instead of aborting the batch.
+2. **Optional child result type `(String, Int)?.self`.** Every child task still succeeds from the group's point of view—returning `(id, price)` when `fetchPrice(for:)` works, or `nil` when it throws.
+3. **Local `do` / `catch` inside `group.addTask`.** Catching right where `fetchPrice(for:)` is called isolates the error to that single child task, leaving sibling tasks untouched.
+4. **Watch the double-optional from `group.next()`.** Because the child type is `(String, Int)?`, `group.next()` returns `(String, Int)??`. The `while let result = await group.next()` unwraps the outer optional (stopping only when no tasks remain in `group`), and `if let (id, price) = result` unwraps the inner optional so a `nil` failure skips saving to `prices` while still calling `enqueueNext()` to start the next item.
+
+### One Cancellation Caveat
+
+* **Don't swallow `CancellationError` if the parent task is cancelled.** Using `addTaskUnlessCancelled` inside `enqueueNext()` stops queueing new items after parent cancellation, and checking `if error is CancellationError` (or `Task.isCancelled`) prevents treating a deliberate screen dismissal like an ordinary item failure.
+````[cite: 20, 21]
 </details>
 
 ---
