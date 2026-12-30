@@ -703,11 +703,12 @@ let results = await withTaskGroup(of: String.self) { group in
 ```
 
 That's the big difference from `async let`: with `async let`, the exact number of variables is fixed in your source code before the app ever runs, whereas `TaskGroup` lets your runtime data decide how many tasks get created and run.
-````[cite: 16]
 
 </details>
 
 ---
+
+
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
