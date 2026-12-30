@@ -813,8 +813,9 @@ Sharing one `iterator` lets both loops pick up right where the other left off, w
 
 ---
 
+
 <details>
-<summary><b>Walk through partial failure handling where failed items are skipped instead of throwing</b></summary>
+<summary><b>Walk through partial failure handling where failed items are skipped instead of throwing</b></summary>  
 
 **Switch from `withThrowingTaskGroup` to the non-throwing `withTaskGroup`, make the child task return an optional `(String, Int)?.self`, and catch errors inside each `group.addTask` closure returning `nil` on failure.**
 
@@ -867,10 +868,11 @@ func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int = 4) async -
 ### One Cancellation Caveat
 
 * **Don't swallow `CancellationError` if the parent task is cancelled.** Using `addTaskUnlessCancelled` inside `enqueueNext()` stops queueing new items after parent cancellation, and checking `if error is CancellationError` (or `Task.isCancelled`) prevents treating a deliberate screen dismissal like an ordinary item failure.
-````[cite: 20, 21]
+
 </details>
 
 ---
+
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
