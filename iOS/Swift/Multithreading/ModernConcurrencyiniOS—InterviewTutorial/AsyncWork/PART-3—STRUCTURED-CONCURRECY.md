@@ -811,7 +811,12 @@ Sharing one `iterator` lets both loops pick up right where the other left off, w
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
