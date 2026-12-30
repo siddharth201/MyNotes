@@ -674,7 +674,12 @@ If you want partial results when one request fails inside a loop, use the non-th
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
