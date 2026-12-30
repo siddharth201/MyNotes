@@ -677,7 +677,33 @@ If you want partial results when one request fails inside a loop, use the non-th
 <details>
 <summary><b>`TaskGroup` `lets us run` or `create` dynamic number of async tasks</b></summary>
 
+**Yes, both—it lets you create and run a dynamic number of child async tasks at the same time**, because the count isn't hardcoded when you write the code.
 
+In plain terms, the two steps happen together inside the closure:
+
+1. **Create (schedule):** Each call to `group.addTask { ... }` creates a new child task at runtime—whether your loop runs 0 times, 3 times, or 200 times.
+2. **Run concurrently:** Swift doesn't wait for the loop to finish before starting them; each child task can begin running right away across available threads in the cooperative pool.
+3. **Collect and finish:** Your `for await` or `group.next()` loop receives results as tasks finish, and the `withTaskGroup` block won't return until every child task in that group is done.
+
+You can even create more child tasks **while** earlier ones are already finishing (just like the batching pattern, or a crawler discovering new URLs as pages finish downloading):
+
+```swift
+let results = await withTaskGroup(of: String.self) { group in
+    group.addTask { "first" }
+
+    var collected: [String] = []
+    for await value in group {
+        collected.append(value)
+        if value == "first" {
+            group.addTask { "second" }
+        }
+    }
+    return collected
+}
+```
+
+That's the big difference from `async let`: with `async let`, the exact number of variables is fixed in your source code before the app ever runs, whereas `TaskGroup` lets your runtime data decide how many tasks get created and run.
+````[cite: 16]
 
 </details>
 
