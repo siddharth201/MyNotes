@@ -579,7 +579,8 @@ Task {
 </details>
 
 ---  
-
+  
+  
 <details>
 <summary><b>Explain `TaskGroup` in modern concurrency in swift and its components in very simple way with examples</b></summary>
 
@@ -668,7 +669,6 @@ func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int) async throw
 | One bad item shouldn't fail the batch | `withTaskGroup` | Catch errors inside each `addTask` and return `nil` |
 
 If you want partial results when one request fails inside a loop, use the non-throwing `withTaskGroup(of: String?.self)` and catch errors inside `group.addTask` so one failure doesn't cancel the sibling tasks.
-````[cite: 13, 14, 15]
 
 </details>
 
