@@ -779,7 +779,9 @@ This function uses a **sliding window of active tasks**: it starts up to `maxCon
 ---
 
 <details>
-<summary><b>What is makeiterator()</b></summary>
+<summary><b>What is `makeIterator()`</b></summary>
+
+
 
 </details>
 
