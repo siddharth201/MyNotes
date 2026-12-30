@@ -708,3 +708,74 @@ That's the big difference from `async let`: with `async let`, the exact number o
 
 ---
 
+<details>
+<summary><b>Explain below example line by line with there role and importance
+
+```swift
+func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int = 4) async throws -> [String: Int] {
+    try await withThrowingTaskGroup(of: (String, Int).self) { group in
+        var iterator = itemIDs.makeIterator()
+        var prices: [String: Int] = [:]
+
+        // Start the initial batch
+        for _ in 0..<maxConcurrent {
+            if let id = iterator.next() {
+            group.addTask { try await fetchPrice(for: id) }
+            }
+        }
+
+        // Whenever one finishes, start the next one
+        while let (id, price) = try await group.next() {
+            prices[id] = price
+            if let nextID = iterator.next() {
+                group.addTask { try await fetchPrice(for: nextID) }
+            }
+        }
+        return prices
+    }
+}
+```  
+
+</b></summary>
+
+
+This function uses a **sliding window of active tasks**: it starts up to `maxConcurrent` tasks right away, and each time one finishes, it immediately starts the next item from the list until none remain.
+
+### Function Setup & State
+
+1. `func fetchPricesInBatches(for itemIDs: [String], maxConcurrent: Int = 4) async throws -> [String: Int]` — **Function signature.** Declares an async, throwing function taking any number of IDs and capping active work at `4` by default, returning a dictionary mapping each ID to its price.
+2. `try await withThrowingTaskGroup(of: (String, Int).self) { group in` — **Structured concurrency scope.** Creates a throwing task group where every child task returns a `(String, Int)` tuple. It guarantees all child tasks finish (or get cancelled if one throws) before this call returns.
+3. `var iterator = itemIDs.makeIterator()` — **Cursor into the input array.** Tracks which ID comes next without manually managing array indices or slicing sub-arrays. It must be `var` because calling `next()` advances its internal position.
+4. `var prices: [String: Int] = [:]` — **Result accumulator.** Stores finished `(id, price)` pairs inside the group closure itself, so only this single loop mutates `prices` and there are no data races across child tasks.
+
+### Starting the Initial Window
+
+5. `for _ in 0..<maxConcurrent {` — **Initial slot loop.** Runs `maxConcurrent` times (`0, 1, 2, 3`) to fill the initial worker slots. The `_` ignores the loop counter because `iterator` supplies the items.
+6. `if let id = iterator.next() {` — **Bounds-safe pull.** Returns the next ID, or `nil` if `itemIDs` has fewer items than `maxConcurrent` (for example, `2` items when `maxConcurrent` is `4`, or `0` items for an empty array).
+7. `group.addTask { try await fetchPrice(for: id) }` — **Child task creation.** Schedules `fetchPrice(for:)` to run concurrently right away without blocking this loop.
+8. `}` — Closes the `if let` check.
+9. `}` — Closes the initial `for` loop. At this point, at most `4` child tasks are in flight.
+
+### Refilling Slots as Tasks Finish
+
+10. `while let (id, price) = try await group.next() {` — **Completion driver.** Suspends until whichever running child task finishes first, unpacks its `(id, price)` tuple, and rethrows if a child task threw an error. Once every child task in `group` has finished and none were added, `group.next()` returns `nil` and exits the loop.
+11. `prices[id] = price` — **Safe result storage.** Records the price under its matching `id`, which keeps results paired accurately even when slower earlier items finish after faster later ones.
+12. `if let nextID = iterator.next() {` — **Queue check.** Asks the iterator for the next unstarted item now that one active slot just freed up. Once the array is exhausted, this evaluates to `nil` and stops feeding new work while already-running tasks drain out.
+13. `group.addTask { try await fetchPrice(for: nextID) }` — **Window refill.** Launches exactly one replacement child task, keeping active concurrency at or below `maxConcurrent` at all times.
+14. `}` — Closes the `if let nextID` check.
+15. `}` — Closes the `while let` loop after the final running task finishes.
+
+### Returning & Closing Scopes
+
+16. `return prices` — **Group return value.** Hands the completed `[String: Int]` dictionary out of the `withThrowingTaskGroup` closure (and directly out of `fetchPricesInBatches` via implicit return).
+17. `}` — Closes the `withThrowingTaskGroup` closure.
+18. `}` — Closes `fetchPricesInBatches`.
+
+### Why This Pattern Matters & One Edge Case
+
+* **No slow-batch bottleneck.** Unlike splitting `itemIDs` into fixed chunks of `4` and waiting for all `4` before starting the next `4`, one slow request never leaves the other `3` slots sitting idle.
+* **Guard against `maxConcurrent <= 0`.** If a caller passes `0` or a negative number, `0..<maxConcurrent` either runs `0` times (returning `[:]` silently) or traps on a negative upper bound; adding `guard maxConcurrent > 0 else { return [:] }` (or `max(1, maxConcurrent)`) prevents that bug.
+</details>
+
+---
+
