@@ -781,11 +781,37 @@ This function uses a **sliding window of active tasks**: it starts up to `maxCon
 <details>
 <summary><b>What is `makeIterator()`</b></summary>
 
+`makeIterator()` creates a separate bookmark object (an `Iterator`) that hands you elements from a collection one at a time whenever you call `next()`.
 
+In Swift, every `Sequence` (like `Array`, `Set`, `Dictionary`, or `Range`) has `makeIterator()`. Under the hood, a normal `for item in items` loop calls `items.makeIterator()` and repeatedly calls `next()` until it gets `nil`.
+
+### How It Works Step by Step
+
+```swift
+let itemIDs = ["A", "B", "C"]
+var iterator = itemIDs.makeIterator()
+
+iterator.next() // Optional("A")
+iterator.next() // Optional("B")
+iterator.next() // Optional("C")
+iterator.next() // nil
+```
+
+* **Original array stays untouched.** Calling `next()` only moves the iterator's internal position forward; `itemIDs` itself is never modified or shrunk.
+* **Must be stored in a `var`.** `next()` is a `mutating` method because it updates where the bookmark points, so `let iterator` won't compile.
+* **Returns an optional.** It hands back `Element?`—the next item if one exists, or `nil` once it reaches the end (and keeps returning `nil` on any calls after that).
+
+### Why `fetchPricesInBatches` Uses It
+
+A regular `for id in itemIDs` loop pulls every item back-to-back inside a single loop. In `fetchPricesInBatches`, pulling items is split across **two separate loops**—the initial `for` loop takes the first 4 items, and the later `while let` loop grabs 1 more item each time a task finishes.
+
+Sharing one `iterator` lets both loops pick up right where the other left off, without tracking an `var index = 0` counter or checking `index < itemIDs.count` every time.
 
 </details>
 
 ---
+
+
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
