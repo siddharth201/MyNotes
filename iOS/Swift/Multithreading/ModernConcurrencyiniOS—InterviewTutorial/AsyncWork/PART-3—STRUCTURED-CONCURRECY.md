@@ -708,7 +708,12 @@ That's the big difference from `async let`: with `async let`, the exact number o
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
