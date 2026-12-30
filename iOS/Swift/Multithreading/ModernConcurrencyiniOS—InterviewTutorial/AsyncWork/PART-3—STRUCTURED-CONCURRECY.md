@@ -778,7 +778,12 @@ This function uses a **sliding window of active tasks**: it starts up to `maxCon
 
 ---
 
+<details>
+<summary><b>Explanation</b></summary>
 
+</details>
+
+---
 
 <details>
 <summary><b>Q22. `async let` vs `TaskGroup`?</b></summary>
