@@ -4,7 +4,7 @@ It replaces the older Combine-based `ObservableObject` protocol, which triggers 
 
 ---
 
-!["Observable"]()
+!["Observable"](https://github.com/siddharth201/MyNotes/blob/main/miscellaneous/1.Images/Observable.png)
 
 ### How `@Observable` Works Under the Hood
 
